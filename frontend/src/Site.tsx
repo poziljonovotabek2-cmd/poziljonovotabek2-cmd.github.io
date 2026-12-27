@@ -88,8 +88,16 @@ export function Site({ content }: { content: Content }) {
               {sections.map((s) => (
                 <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
               ))}
-              <li><button type="button" onClick={switchTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button></li>
             </ul>
+            <button type="button" className="theme" onClick={switchTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                {theme === "dark" ? (
+                  <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+                ) : (
+                  <path d="M16.5 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+                )}
+              </svg>
+            </button>
           </nav>
 
           <header className="title">

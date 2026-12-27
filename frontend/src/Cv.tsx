@@ -129,7 +129,8 @@ function About({ content: { profile } }: { content: Content }) {
 }
 
 function Projects({ content, branches, onShowOnTree }: Props) {
-  return content.projects.map((p) => {
+  const github = content.profile.links.find((l) => l.url?.startsWith("https://github.com/"))?.url;
+  const projects = content.projects.map((p) => {
     const branch = branches.find((b) => b.id === p.group);
     const shots = shotsFor(p);
     const url = safeUrl(p.url);
@@ -164,6 +165,12 @@ function Projects({ content, branches, onShowOnTree }: Props) {
       </article>
     );
   });
+  return (
+    <>
+      {projects}
+      {github && <p className="more">These are a few of my projects. <a href={github}>See all of them on GitHub</a></p>}
+    </>
+  );
 }
 
 function Skills({ content }: { content: Content }) {

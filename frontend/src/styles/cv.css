@@ -9,6 +9,7 @@
 .project { padding-bottom: 2.5rem; }
 .project + .project { padding-top: 2.5rem; border-top: 1px solid var(--line); }
 .project:last-child { padding-bottom: 0; }
+.more { padding-top: 2.5rem; border-top: 1px solid var(--line); font-size: var(--lead); }
 .project h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.015em; }
 .project__summary { margin-top: 0.75rem; max-width: 38rem; font-size: var(--lead); line-height: 1.45; }
 .project__facts { display: grid; gap: 1.25rem 3rem; margin-top: 1.5rem; }

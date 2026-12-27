@@ -90,7 +90,7 @@ export function Links({ links }: { links: Link[] }) {
     <ul className="links">
       {usable.map((l) => (
         <li key={l.url}>
-          <a href={l.url}>{l.label}</a>
+          <a className="button button--quiet" href={l.url}>{l.label}</a>
           {l.url.startsWith("mailto:") && <span className="print-only"> ({l.url.slice(7)})</span>}
         </li>
       ))}

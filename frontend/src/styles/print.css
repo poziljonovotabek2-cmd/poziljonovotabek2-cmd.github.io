@@ -8,6 +8,8 @@
   .title, .plate--walking .title { padding: 0; }
   .title h1, .plate--walking .title h1 { font-size: 30pt; }
   .title__role { margin-top: 4pt; font-size: 12pt; }
+  .title .links { gap: 0 1.5rem; }
+  .title .links a { display: inline; padding: 0; border: 0; font: inherit; text-decoration: underline; }
   .cv { padding: 0; }
   .section { display: block; padding: 10pt 0; border-top: 1pt solid #000; }
   .section > h2 { position: static; font-size: 15pt; margin-bottom: 7pt; break-after: avoid; }

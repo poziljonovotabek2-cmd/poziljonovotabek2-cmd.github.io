@@ -1,0 +1,5 @@
+#!/bin/sh
+# Opens the CV editor in the browser. Ctrl+C stops it.
+cd "$(dirname "$0")/backend" || exit
+(sleep 2; xdg-open http://127.0.0.1:8001/admin/) &
+exec .venv/bin/uvicorn --factory app.admin:create_admin --host 127.0.0.1 --port 8001

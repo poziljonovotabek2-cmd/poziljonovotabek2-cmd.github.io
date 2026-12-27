@@ -20,7 +20,10 @@ need no restart.
 
 ## Edit the content
 
-Save `../content/content.json`, then run `npm run build` in `../frontend`. The page has the content built in, so visitors
+Run `./admin` in the project folder for an editor in the browser, at http://127.0.0.1:8001/admin/. It checks the
+content, saves it and rebuilds the site. It has no login, so never put it online.
+
+Or edit by hand: Save `../content/content.json`, then run `npm run build` in `../frontend`. The page has the content built in, so visitors
 see a change only after a build, and nothing falls back to an older version. Mistakes are caught before that: a missing
 or misspelt field fails these tests and the build, and the publish workflow runs both.
 

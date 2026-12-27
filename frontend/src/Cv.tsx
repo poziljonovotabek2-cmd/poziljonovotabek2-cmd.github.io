@@ -15,7 +15,7 @@ export function visibleSections(c: Content): { id: SectionId; title: string }[] 
     ["experience", "Experience", c.experience.length > 0],
     ["achievements", "Achievements", c.achievements.length > 0],
     ["education", "Education", c.education.length > 0],
-    ["contact", "Contact", true],
+    ["contact", "Contact", c.profile.links.some((l) => CONVERSATION.test(l.url ?? ""))],
   ];
   return all.filter(([, , show]) => show).map(([id, title]) => ({ id, title }));
 }

@@ -11,6 +11,9 @@
 
 .contents { margin-bottom: 1.75rem; font-size: var(--small); }
 .contents ul { display: grid; grid-template-columns: repeat(auto-fill, 6.75rem); gap: 0 0.75rem; }
+
+.contents button { padding: 0.5rem 0; border: 0; background: none; text-align: left; white-space: nowrap; }
+.contents button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .contents a { display: inline-block; padding: 0.5rem 0; text-decoration-color: transparent; }
 .contents a:hover { text-decoration-color: currentColor; }
 
@@ -51,11 +54,11 @@
 }
 .tree--sprouting .node { animation: appear 0.5s 0.4s both; }
 .node:hover { background: var(--ink); color: var(--paper-lift); }
-.node[aria-current] { background: var(--path); border-color: var(--path); color: #fff; }
+.node[aria-current] { background: var(--path); border-color: var(--path); color: var(--paper-lift); }
 
 .tree__grown { visibility: hidden; opacity: 0; transition: opacity 0.25s var(--ease); }
 .tree__grown.is-settled { visibility: visible; opacity: 1; }
-.skill { position: absolute; line-height: 1.25; }
+.skill { position: absolute; line-height: 1.25; overflow-wrap: anywhere; }
 .tree__question { position: absolute; }
 .pick { position: absolute; border: 0; background: none; font-family: var(--display); }
 .pick__split { display: block; font: 500 0.9375rem/1.3 var(--text); color: var(--ink-soft); }
@@ -66,8 +69,9 @@
 .tree--crown .tree__stage { height: clamp(540px, 78svh, 760px); }
 .tree--crown .tree__root-question { position: absolute; transform: translateY(-50%); font-size: 1.625rem; line-height: 1.1; z-index: 1; }
 .tree--crown .node { transform: translate(-50%, -50%); }
-.tree--crown .skill--right { transform: translateY(-50%); white-space: nowrap; }
-.tree--crown .skill--left { transform: translate(-100%, -50%); white-space: nowrap; }
+.tree--crown .skill { width: max-content; max-width: 13rem; }
+.tree--crown .skill--right { transform: translateY(-50%); }
+.tree--crown .skill--left { transform: translate(-100%, -50%); text-align: right; }
 .tree--crown .tree__question { transform: translate(-50%, -50%); padding: 0 0.4rem; background: var(--paper); font-size: 1.25rem; }
 .tree--crown .pick { width: 11.75rem; transform: translate(-50%, calc(-100% + 8px)); padding: 0.4rem 0.4rem 58px; font-size: 1.3125rem; }
 .tree--crown .pick--only { width: 16.5rem; }

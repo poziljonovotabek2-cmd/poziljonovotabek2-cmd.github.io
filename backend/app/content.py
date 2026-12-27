@@ -19,8 +19,9 @@ def _check_link(value: str) -> str:
 
 
 def _check_image(value: str) -> str:
-    if value.startswith("//") or not re.match(r"(https://\S+|[^:\\]+)$", value):
-        raise ValueError("must be a path on this site or an https:// address")
+    # The page's security policy blocks images from other sites.
+    if not re.match(r"/(?!/)[^:\\]+$", value):
+        raise ValueError("must be a file on this site, like /projects/app.webp")
     return value
 
 

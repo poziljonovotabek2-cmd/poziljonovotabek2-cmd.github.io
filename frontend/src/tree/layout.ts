@@ -24,7 +24,17 @@ export interface BranchLayout {
 }
 export interface TreeLayout { mode: "crown" | "vine"; height: number; fibres: Fibre[]; branches: BranchLayout[]; rootQuestion: Point }
 
-export const VINE_MAX_WIDTH = 620;
+const CROWN_MIN_WIDTH = 620;
+
+/** Whether the upright tree has room for its labels, which are HTML and grow with the text size `u`. */
+export function fitsCrown(branches: Branch[], W: number, u: number): boolean {
+  const w = W / u;
+  const projects = Math.max(0, ...branches.map((b) => b.leaves.length));
+  // shortcut: label widths are estimated from their length, measure them if a wide script overlaps.
+  const labels = branches.map((b) => b.label.length * 8.6 + 36);
+  const gap = (w * 0.67) / Math.max(1, branches.length - 1);
+  return w >= CROWN_MIN_WIDTH && w * 0.8 >= projects * 188 && labels.every((l, i) => i === 0 || (l + labels[i - 1]!) / 2 + 8 <= gap);
+}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);

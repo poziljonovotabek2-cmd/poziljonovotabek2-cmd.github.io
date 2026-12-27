@@ -86,3 +86,25 @@ export function usePath(): [Path, (next: Path) => void] {
   }, []);
   return [path, go];
 }
+
+/** Follows the device until the visitor picks a theme. The colours are light-dark() pairs in base.css. */
+export function useTheme(): ["light" | "dark", () => void] {
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") return saved;
+    } catch { /* storage is blocked */ }
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch { /* the choice lasts until the page is closed */ }
+  };
+  return [theme, toggle];
+}

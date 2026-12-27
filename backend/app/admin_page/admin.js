@@ -47,10 +47,14 @@ function changed() {
 
 function input(item, field, onChange = () => {}) {
   const control = el(field.choices ? "select" : field.long ? "textarea" : "input", { required: Boolean(field.required) });
-  if (field.choices) control.append(...data.skills.filter((s) => s.group).map((s) => el("option", { value: s.group }, s.label)));
   if (field.long) control.rows = field.lines ? 5 : 3;
-  control.value = field.lines ? item[field.key].join("\n") : item[field.key] ?? "";
+  control.fill = () => {
+    if (field.choices) control.replaceChildren(...data.skills.filter((s) => s.group).map((s) => el("option", { value: s.group }, s.label)));
+    control.value = field.lines ? item[field.key].join("\n") : item[field.key] ?? "";
+  };
+  control.fill();
   control.addEventListener("input", () => {
+    if (field.required) control.setCustomValidity(control.value.trim() ? "" : "Fill in this field");
     item[field.key] = field.lines ? control.value.split("\n").map((l) => l.trim()).filter(Boolean) : control.value.trim() || null;
     changed();
   });
@@ -71,19 +75,24 @@ function card(list, item, index, items) {
   const move = (to) => {
     items.splice(to, 0, ...items.splice(index, 1));
     changed();
-    draw(item);
+    draw();
+    const [up, down] = cardOf(item).querySelectorAll(".row button");
+    const pressed = to < index ? up : down;
+    (pressed.disabled ? (pressed === up ? down : up) : pressed).focus();
   };
   const remove = () => {
     if (!confirm(`Delete "${name()}"?`)) return;
+    const section = [...main.children].indexOf(node.parentElement);
     items.splice(index, 1);
     changed();
     draw();
+    const next = items[index] ?? items[index - 1];
+    (next ? cardOf(next).querySelector("summary") : main.children[section].querySelector(":scope > button")).focus();
   };
   const named = () => {
     summary.textContent = name();
-    if (!list.id || item[list.id] || !item[list.name]) return;
-    item[list.id] = slug(item[list.name], items.map((i) => i[list.id]));
-    if (list.id === "group") draw(item); // the new group can now be chosen as a branch
+    if (list.id && !item[list.id] && item[list.name]) item[list.id] = slug(item[list.name], items.map((i) => i[list.id]));
+    if (list.id === "group") for (const select of main.querySelectorAll("select")) select.fill();
   };
   const button = (label, onclick, disabled = false) =>
     el("button", { type: "button", onclick, disabled, ariaLabel: `${label}: ${name()}` }, label);
@@ -95,6 +104,8 @@ function card(list, item, index, items) {
   node.addEventListener("invalid", () => (node.open = true), true);
   return node;
 }
+
+const cardOf = (item) => [...main.querySelectorAll("details")].find((d) => d.item === item);
 
 function draw(focused) {
   const open = new Set([...main.querySelectorAll("details[open]")].map((d) => d.item));
@@ -138,13 +149,21 @@ form.addEventListener("submit", async (event) => {
       say(Array.isArray(detail) ? "Not saved:\n" + detail.map((d) => [place(d.loc), d.msg].filter(Boolean).join(": ")).join("\n") : detail, true);
     }
   } catch {
-    say("Not saved: the admin program is not answering. Start it again with ./admin and press Save.", true);
+    say("Not saved: the admin program is not answering. Start it again with ./admin and press Save. If it then says the file was changed, copy your new text and reload this page.", true);
   }
   saveButton.disabled = main.inert = false;
+  if (document.activeElement === document.body) saveButton.focus();
 });
 window.addEventListener("beforeunload", (event) => dirty && event.preventDefault());
 
-const response = await fetch("content");
-version = response.headers.get("ETag");
-data = await response.json();
-draw();
+saveButton.disabled = true;
+try {
+  const response = await fetch("content");
+  if (!response.ok) throw new Error(`error ${response.status}`);
+  version = response.headers.get("ETag");
+  data = await response.json();
+  draw();
+  saveButton.disabled = false;
+} catch (error) {
+  say(`Cannot load content/content.json (${error.message}). Check that the file exists and is valid, then reload.`, true);
+}

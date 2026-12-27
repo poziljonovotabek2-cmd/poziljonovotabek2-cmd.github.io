@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runnerImport } from "vite";
 
-const { deriveBranches } = (await runnerImport(new URL("../src/content.ts", import.meta.url).pathname)).module;
+const load = async (path) => (await runnerImport(new URL(path, import.meta.url).pathname)).module;
+const { deriveBranches } = await load("../src/content.ts");
+const { fitsCrown } = await load("../src/tree/layout.ts");
 
 const content = JSON.parse(readFileSync(new URL("../../content/content.json", import.meta.url), "utf8"));
 
@@ -18,4 +20,12 @@ test("a fork asks what tells its projects apart, or which project when nothing d
   assert.equal(fork(["X", "Y"], ["X", "Z"]).question, "Built with?");
   assert.deepEqual(fork(["X", "Y"], ["X", "Z"]).leaves.map((l) => l.splitOn), ["Y", "Z"]);
   assert.equal(fork(["X"], ["X", "Z"]).question, "Which project?");
+});
+
+test("the upright tree is used only when its labels fit", () => {
+  const branches = (n, leaves) => Array.from({ length: n }, () => ({ label: "Machine learning", skills: [], leaves: Array(leaves).fill({}) }));
+  assert.equal(fitsCrown(branches(3, 2), 770, 1), true);
+  assert.equal(fitsCrown(branches(3, 4), 770, 1), false);
+  assert.equal(fitsCrown(branches(5, 1), 770, 1), false);
+  assert.equal(fitsCrown(branches(3, 2), 770, 2), false);
 });

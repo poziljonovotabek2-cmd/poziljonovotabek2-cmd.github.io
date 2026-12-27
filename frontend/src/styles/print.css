@@ -1,6 +1,6 @@
 @media print {
   @page { margin: 16mm 17mm; }
-  :root { --paper: #fff; --paper-lift: #fff; --ink: #000; --ink-soft: #333; --line: #bbb; }
+  :root, :root[data-theme] { color-scheme: light; --paper: #fff; --paper-lift: #fff; --ink: #000; --ink-soft: #333; --line: #bbb; }
   html, body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
   .skip, .contents, .tree, .panel, .cv__bar, .section--contact, .text-button, .project__shots, .sprig svg, .plate > [role="status"] { display: none !important; }
   .print-only { display: inline; }

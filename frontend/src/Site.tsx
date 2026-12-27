@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { count, deriveBranches, type Content } from "./content";
 import { Cv, Links, visibleSections } from "./Cv";
-import { scrollBehaviour, usePath } from "./hooks";
+import { scrollBehaviour, usePath, useTheme } from "./hooks";
 import { Panel } from "./Panel";
 import { GROW_MS, Tree } from "./tree/Tree";
 
@@ -9,6 +9,7 @@ export function Site({ content }: { content: Content }) {
   const { profile } = content;
   const branches = useMemo(() => deriveBranches(content), [content]);
   const [path, go] = usePath();
+  const [theme, switchTheme] = useTheme();
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const top = useRef<HTMLElement>(null);
 
@@ -87,6 +88,7 @@ export function Site({ content }: { content: Content }) {
               {sections.map((s) => (
                 <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
               ))}
+              <li><button type="button" onClick={switchTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button></li>
             </ul>
           </nav>
 
@@ -118,7 +120,7 @@ export function Site({ content }: { content: Content }) {
                 onBranch={backToBranch}
                 onProject={(id) => chooseProject(branch.id, id)}
               />
-            ) : (
+            ) : branches.length > 0 && (
               <div className="intro">
                 <p>
                   My CV is a decision tree. Every line in the trunk ends in something I know or something I built:{" "}

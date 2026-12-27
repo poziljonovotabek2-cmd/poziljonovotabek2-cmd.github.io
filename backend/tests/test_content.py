@@ -4,6 +4,7 @@ import logging
 
 import pytest
 from conftest import CONTENT
+from pydantic import ValidationError
 
 from app.content import Content, ContentError
 from app.main import create_app
@@ -86,3 +87,13 @@ def test_startup_fails_clearly_on_broken_or_missing_file(settings):
     settings.content_path.unlink()
     with pytest.raises(ContentError, match="Cannot read"):
         create_app(settings)
+
+
+@pytest.mark.parametrize(("image", "valid"), [("/projects/app.webp", True), ("https://example.com/a.png", False), ("//example.com/a.png", False)])
+def test_images_must_be_on_this_site(image, valid):
+    project = CONTENT["projects"][0] | {"image": image}
+    if valid:
+        Content.model_validate(CONTENT | {"projects": [project]})
+    else:
+        with pytest.raises(ValidationError):
+            Content.model_validate(CONTENT | {"projects": [project]})

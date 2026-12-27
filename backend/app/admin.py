@@ -57,7 +57,7 @@ def create_admin(settings: Settings | None = None, build: Callable[[], str | Non
         with lock:
             old = path.read_bytes()
             if if_match != _version(old):
-                raise HTTPException(409, "content.json was changed somewhere else. Reload this page, then edit again.")
+                raise HTTPException(409, "content.json was changed somewhere else. Copy your new text, reload this page, then edit again.")
             new = content.model_dump_json(indent=2).encode() + b"\n"
             _write(path, new)
             if problem := build():

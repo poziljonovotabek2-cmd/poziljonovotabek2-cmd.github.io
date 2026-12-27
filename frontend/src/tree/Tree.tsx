@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { ROOT_QUESTION, type Branch } from "../content";
 import { useSize, useTween } from "../hooks";
-import { crown, vine, VINE_MAX_WIDTH, type Point } from "./layout";
+import { crown, fitsCrown, vine, type Point } from "./layout";
 
 interface Props {
   branches: Branch[];
@@ -28,7 +28,7 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
     const timer = setTimeout(() => setSprouting(false), 3500);
     return () => clearTimeout(timer);
   }, []);
-  const isVine = size.w < VINE_MAX_WIDTH * (size.rem / 16); // larger text needs the vine sooner
+  const isVine = !fitsCrown(branches, size.w, size.rem / 16);
   const layout = isVine
     ? vine(branches, size.w, size.rem / 16, grown)
     : crown(branches, size.w, Math.max(480, size.h), grown);

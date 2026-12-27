@@ -53,11 +53,20 @@
         "PostgreSQL",
         "SQL",
         "SQLAlchemy",
-        "HTTPX",
-        "Telegram bots",
         "pytest",
         "Docker Compose",
         "CI/CD"
+      ]
+    },
+    {
+      "group": "bots",
+      "label": "Telegram bots",
+      "items": [
+        "aiogram",
+        "HTTPX",
+        "Redis",
+        "APScheduler",
+        "Pillow"
       ]
     },
     {
@@ -144,6 +153,7 @@
         "API, bot and PostgreSQL run together with Docker Compose"
       ],
       "stack": [
+        "Python",
         "FastAPI",
         "SQLAlchemy",
         "PostgreSQL",
@@ -151,6 +161,66 @@
         "Docker"
       ],
       "url": "https://github.com/poziljonovotabek2-cmd/tuition-tracker",
+      "image": null
+    },
+    {
+      "id": "se1smo-bot",
+      "group": "bots",
+      "title": "Se1smo",
+      "summary": "A Telegram bot that tells you whether the shaking you felt was an earthquake near you.",
+      "details": [
+        "Compares public USGS and EMSC earthquake reports",
+        "Sends alerts about earthquakes near a saved place",
+        "Works in Uzbek, Russian and English"
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "aiogram",
+        "SQLAlchemy",
+        "PostgreSQL"
+      ],
+      "url": "https://github.com/poziljonovotabek2-cmd/se1smo-bot",
+      "image": null
+    },
+    {
+      "id": "voltyol-bot",
+      "group": "bots",
+      "title": "VoltYo‘l",
+      "summary": "A Telegram bot that finds electric car chargers near you or in any city you name.",
+      "details": [
+        "Shows a map with the two nearest stations, using OpenStreetMap data",
+        "Collects drivers' reports about mistakes in the data",
+        "Works in Uzbek, Russian and English"
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Pillow"
+      ],
+      "url": "https://github.com/poziljonovotabek2-cmd/voltyol-bot",
+      "image": null
+    },
+    {
+      "id": "zamorozki-bot",
+      "group": "bots",
+      "title": "Zamorozki",
+      "summary": "A Telegram bot that warns gardeners about frost.",
+      "details": [
+        "Checks the Open-Meteo forecast every six hours for frost in the next 24 to 48 hours",
+        "Suggests planting and harvest dates from past weather",
+        "Works in Uzbek, Russian and English"
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "APScheduler"
+      ],
+      "url": "https://github.com/poziljonovotabek2-cmd/zamorozki-bot",
       "image": null
     },
     {
@@ -166,10 +236,46 @@
       "stack": [
         "Python",
         "scikit-learn",
+        "Random Forest",
         "Joblib",
         "Git LFS"
       ],
       "url": "https://github.com/poziljonovotabek2-cmd/airline-satisfaction-model",
+      "image": null
+    },
+    {
+      "id": "restaurant-rating-model",
+      "group": "ml",
+      "title": "Restaurant Rating Model",
+      "summary": "An experimental model that predicts a restaurant's rating category from its location, price and cuisine.",
+      "details": [
+        "Trained and tested on 9,542 restaurants",
+        "57.6% test accuracy, against 39.1% for always guessing the most common rating"
+      ],
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "pandas",
+        "Joblib"
+      ],
+      "url": "https://github.com/poziljonovotabek2-cmd/restaurant-rating-model",
+      "image": null
+    },
+    {
+      "id": "csv-data-cleaner",
+      "group": "backend",
+      "title": "CSV Data Cleaner",
+      "summary": "A web app that cleans CSV files and shows what is inside them.",
+      "details": [
+        "Trims spaces, removes duplicate rows and fills missing values",
+        "Statistics, histograms and scatter plots for the data"
+      ],
+      "stack": [
+        "Python",
+        "Streamlit",
+        "pandas"
+      ],
+      "url": "https://github.com/poziljonovotabek2-cmd/csv-data-cleaner",
       "image": null
     },
     {
@@ -280,7 +386,23 @@
       "A 3D workstation in the browser that you control with hand gestures or a mouse.": "Brauzerda ishlaydigan, qo‘l harakatlari yoki sichqoncha bilan boshqariladigan 3D ish stansiyasi.",
       "Webcam hand tracking: rotate, move, zoom and take models apart": "Veb-kamera qo‘l harakatlarini kuzatadi: modelni aylantirish, surish, kattalashtirish va qismlarga ajratish mumkin",
       "Opens CAD files, with measuring and section cuts": "CAD fayllarni ochadi, o‘lchash va kesim olish mumkin",
-      "Camera video is processed on the device and never sent": "Kamera tasviri qurilmaning o‘zida qayta ishlanadi va hech qayerga yuborilmaydi"
+      "Camera video is processed on the device and never sent": "Kamera tasviri qurilmaning o‘zida qayta ishlanadi va hech qayerga yuborilmaydi",
+      "A Telegram bot that tells you whether the shaking you felt was an earthquake near you.": "Sezilgan silkinish yaqin atrofdagi zilzila bo‘lgan-bo‘lmaganini aytadigan Telegram bot.",
+      "Compares public USGS and EMSC earthquake reports": "USGS va EMSC’ning ochiq zilzila ma’lumotlarini solishtiradi",
+      "Sends alerts about earthquakes near a saved place": "Saqlangan joy yaqinidagi zilzilalar haqida xabar yuboradi",
+      "Works in Uzbek, Russian and English": "O‘zbek, rus va ingliz tillarida ishlaydi",
+      "A Telegram bot that finds electric car chargers near you or in any city you name.": "Yaqin atrofdagi yoki siz yozgan shahardagi elektromobil quvvatlash stansiyalarini topadigan Telegram bot.",
+      "Shows a map with the two nearest stations, using OpenStreetMap data": "OpenStreetMap ma’lumotlari asosida eng yaqin ikkita stansiyani xaritada ko‘rsatadi",
+      "Collects drivers' reports about mistakes in the data": "Haydovchilardan ma’lumotlardagi xatolar haqida xabarlarni yig‘adi",
+      "A Telegram bot that warns gardeners about frost.": "Bog‘bonlarni qora sovuq haqida ogohlantiradigan Telegram bot.",
+      "Checks the Open-Meteo forecast every six hours for frost in the next 24 to 48 hours": "Har olti soatda Open-Meteo prognozidan keyingi 24–48 soat ichida sovuq bo‘lish-bo‘lmasligini tekshiradi",
+      "Suggests planting and harvest dates from past weather": "O‘tgan yillar ob-havosiga qarab ekish va hosil yig‘ish sanalarini tavsiya qiladi",
+      "An experimental model that predicts a restaurant's rating category from its location, price and cuisine.": "Restoranning reyting toifasini joylashuvi, narxi va oshxonasiga qarab bashorat qiladigan tajriba modeli.",
+      "Trained and tested on 9,542 restaurants": "9 542 ta restoran ma’lumotida o‘qitilgan va sinalgan",
+      "57.6% test accuracy, against 39.1% for always guessing the most common rating": "Test aniqligi 57,6%; doim eng ko‘p uchraydigan reyting tanlansa, 39,1% bo‘lardi",
+      "A web app that cleans CSV files and shows what is inside them.": "CSV fayllarni tozalaydigan va ichidagi ma’lumotlarni ko‘rsatadigan veb-ilova.",
+      "Trims spaces, removes duplicate rows and fills missing values": "Ortiqcha bo‘shliqlar va takroriy qatorlarni olib tashlaydi, yetishmayotgan qiymatlarni to‘ldiradi",
+      "Statistics, histograms and scatter plots for the data": "Ma’lumotlar uchun statistika, gistogramma va nuqtali grafiklar"
     },
     "ru": {
       "AI/ML engineer & backend developer": "AI/ML-инженер и backend-разработчик",
@@ -327,7 +449,23 @@
       "A 3D workstation in the browser that you control with hand gestures or a mouse.": "Рабочая 3D-станция в браузере, которой управляют жестами рук или мышью.",
       "Webcam hand tracking: rotate, move, zoom and take models apart": "Отслеживание рук через веб-камеру: модели можно вращать, двигать, приближать и разбирать на части",
       "Opens CAD files, with measuring and section cuts": "Открывает CAD-файлы, умеет измерять и делать сечения",
-      "Camera video is processed on the device and never sent": "Видео с камеры обрабатывается на устройстве и никуда не отправляется"
+      "Camera video is processed on the device and never sent": "Видео с камеры обрабатывается на устройстве и никуда не отправляется",
+      "A Telegram bot that tells you whether the shaking you felt was an earthquake near you.": "Telegram-бот, который подскажет, было ли рядом с вами землетрясение, если вы почувствовали толчок.",
+      "Compares public USGS and EMSC earthquake reports": "Сравнивает открытые данные USGS и EMSC о землетрясениях",
+      "Sends alerts about earthquakes near a saved place": "Присылает оповещения о землетрясениях рядом с сохранённым местом",
+      "Works in Uzbek, Russian and English": "Работает на узбекском, русском и английском",
+      "A Telegram bot that finds electric car chargers near you or in any city you name.": "Telegram-бот, который находит зарядки для электромобилей рядом с вами или в указанном городе.",
+      "Shows a map with the two nearest stations, using OpenStreetMap data": "Показывает на карте две ближайшие станции по данным OpenStreetMap",
+      "Collects drivers' reports about mistakes in the data": "Собирает сообщения водителей об ошибках в данных",
+      "A Telegram bot that warns gardeners about frost.": "Telegram-бот, который предупреждает садоводов о заморозках.",
+      "Checks the Open-Meteo forecast every six hours for frost in the next 24 to 48 hours": "Каждые шесть часов проверяет по прогнозу Open-Meteo, ждать ли заморозка в ближайшие 24–48 часов",
+      "Suggests planting and harvest dates from past weather": "Подсказывает даты посадки и уборки урожая по архиву погоды",
+      "An experimental model that predicts a restaurant's rating category from its location, price and cuisine.": "Экспериментальная модель, которая предсказывает категорию рейтинга ресторана по его расположению, ценам и кухне.",
+      "Trained and tested on 9,542 restaurants": "Обучена и проверена на данных о 9 542 ресторанах",
+      "57.6% test accuracy, against 39.1% for always guessing the most common rating": "Точность на тесте 57,6% против 39,1%, если всегда выбирать самый частый рейтинг",
+      "A web app that cleans CSV files and shows what is inside them.": "Веб-приложение, которое очищает CSV-файлы и показывает, что в них.",
+      "Trims spaces, removes duplicate rows and fills missing values": "Убирает лишние пробелы и повторы строк, заполняет пропуски",
+      "Statistics, histograms and scatter plots for the data": "Статистика, гистограммы и диаграммы рассеяния по данным"
     }
   }
 }

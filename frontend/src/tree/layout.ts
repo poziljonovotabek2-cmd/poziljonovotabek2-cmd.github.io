@@ -24,17 +24,19 @@ export interface BranchLayout {
 }
 export interface TreeLayout { mode: "crown" | "vine"; height: number; fibres: Fibre[]; branches: BranchLayout[]; rootQuestion: Point }
 
-const CROWN_MIN_WIDTH = 620;
+const CROWN_MIN_WIDTH = 680;
+/** Share of the stage between the first and the last resting branch. */
+const SPREAD = 0.72;
 
-// shortcut: label widths are estimated from their length at the width of Cyrillic, measure them if a wider script overlaps.
-const labelWidth = (b: Branch) => b.label.length * 10.4 + 36;
+// shortcut: label widths are estimated from their length and script, measure them if a wider script overlaps.
+const labelWidth = (b: Branch) => b.label.length * (/\p{Script=Cyrillic}/u.test(b.label) ? 10.4 : 8.8) + 36;
 
 /** Whether the upright tree has room for its labels, which are HTML and grow with the text size `u`. */
 export function fitsCrown(branches: Branch[], W: number, u: number): boolean {
   const w = W / u;
   const projects = Math.max(0, ...branches.map((b) => b.leaves.length));
   const labels = branches.map(labelWidth);
-  const gap = (w * 0.67) / Math.max(1, branches.length - 1);
+  const gap = (w * SPREAD) / Math.max(1, branches.length - 1);
   return w >= CROWN_MIN_WIDTH && w * 0.8 >= projects * (projects > 2 ? 166 : 188) && labels.every((l, i) => i === 0 || (l + labels[i - 1]!) / 2 + 8 <= gap);
 }
 
@@ -64,8 +66,9 @@ function spreadAround(chosen: number, n: number): number[] {
   const left = chosen;
   const right = n - 1 - chosen;
   const centre = 0.5 + (left - right) * 0.04;
-  const stepL = Math.min(0.2, (centre - 0.3) / Math.max(1, left - 1));
-  const stepR = Math.min(0.2, (0.7 - centre) / Math.max(1, right - 1));
+  // The nearest neighbour stays 0.28 away, clear of the chosen branch's skill labels.
+  const stepL = Math.min(0.2, (centre - 0.38) / Math.max(1, left - 1));
+  const stepR = Math.min(0.2, (0.62 - centre) / Math.max(1, right - 1));
   return Array.from({ length: n }, (_, i) => {
     if (i === chosen) return centre;
     return i < chosen ? 0.1 + i * stepL : 0.9 - (n - 1 - i) * stepR;
@@ -82,7 +85,7 @@ export function crown(branches: Branch[], W: number, H: number, grown: number[])
   const groundY = H - 30;
   const trunkGap = Math.min(3, 74 / Math.max(1, total));
   /** Shrinks resting crowns when there are too many branches for full-size ones. */
-  const room = n > 1 ? Math.min(1, Math.max(0.45, (W * 0.67) / (n - 1) / 230)) : 1;
+  const room = n > 1 ? Math.min(1, Math.max(0.45, (W * SPREAD) / (n - 1) / 230)) : 1;
   const spreads = branches.map((_, i) => spreadAround(i, n));
 
   const fibres: Fibre[] = [];
@@ -95,7 +98,7 @@ export function crown(branches: Branch[], W: number, H: number, grown: number[])
     const blend = (rest: number, chosen: number, aside: number) => rest * idle + chosen * on + aside * off;
 
     const fromMid = n > 1 ? (i - mid) / Math.max(1, mid) : 0;
-    let nx = W * (0.5 + fromMid * 0.335) * idle;
+    let nx = W * (0.5 + (fromMid * SPREAD) / 2) * idle;
     grown.forEach((g, j) => (nx += W * (spreads[j]?.[i] ?? 0.5) * g));
     const chosenIdx = grown.indexOf(Math.max(...grown));
     // Outer branches leave the trunk first, so bundles never cross.

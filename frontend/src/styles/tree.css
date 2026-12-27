@@ -81,7 +81,7 @@
 .tree--crown .skill--left { transform: translate(-100%, -50%); text-align: right; }
 .tree--crown .tree__question { transform: translate(-50%, -50%); padding: 0 0.4rem; background: var(--paper); font-size: 1.25rem; }
 .tree--crown .pick { width: 11.75rem; transform: translate(-50%, calc(-100% + 8px)); padding: 0.4rem 0.4rem 58px; font-size: 1.3125rem; }
-.tree__grown ul:has(> :nth-child(3)) .pick { width: 10.25rem; }
+.tree--crown ul:has(> :nth-child(3)) .pick { width: 10.25rem; }
 .tree--crown .pick--only { width: 16.5rem; }
 
 /* Climbing vine */

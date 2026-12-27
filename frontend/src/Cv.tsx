@@ -177,7 +177,7 @@ function Projects({ ui, content, branches, onShowOnTree }: Props) {
   return (
     <>
       {projects}
-      {github && <p className="more">{ui.someProjects} <a href={github}>{ui.allOnGithub}</a></p>}
+      {github && <p className="more">{ui.codeOnGithub} <a href={github}>{ui.githubProfile}</a></p>}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { runnerImport } from "vite";
 
 const load = async (path) => (await runnerImport(new URL(path, import.meta.url).pathname)).module;
-const { deriveBranches, isLive } = await load("../src/content.ts");
+const { deriveBranches, isLive, translate } = await load("../src/content.ts");
 const { fitsCrown } = await load("../src/tree/layout.ts");
 
 const content = JSON.parse(readFileSync(new URL("../../content/content.json", import.meta.url), "utf8"));
@@ -28,6 +28,8 @@ test("the upright tree is used only when its labels fit", () => {
   assert.equal(fitsCrown(branches(3, 4), 770, 1), false);
   assert.equal(fitsCrown(branches(5, 1), 770, 1), false);
   assert.equal(fitsCrown(branches(3, 2), 770, 2), false);
+  // 740 is the width of the stage on a 1366 px screen.
+  for (const lang of ["en", "uz", "ru"]) assert.equal(fitsCrown(deriveBranches(translate(content, lang)), 740, 1), true, lang);
 });
 
 test("a project invites visitors to try it only when its link is more than its code", () => {

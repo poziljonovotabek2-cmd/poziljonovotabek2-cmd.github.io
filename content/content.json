@@ -92,25 +92,6 @@
   ],
   "projects": [
     {
-      "id": "airline-satisfaction",
-      "group": "ml",
-      "title": "Airline Passenger Satisfaction Model",
-      "summary": "A Random Forest classifier that predicts whether an airline passenger was satisfied.",
-      "details": [
-        "Trained locally with scikit-learn",
-        "Categorical columns label-encoded before fitting",
-        "Serialized with Joblib and versioned with Git LFS"
-      ],
-      "stack": [
-        "Python",
-        "scikit-learn",
-        "Joblib",
-        "Git LFS"
-      ],
-      "url": null,
-      "image": null
-    },
-    {
       "id": "tuition-tracker",
       "group": "backend",
       "title": "Tuition Tracker",
@@ -126,6 +107,25 @@
         "PostgreSQL",
         "HTTPX",
         "Docker"
+      ],
+      "url": null,
+      "image": null
+    },
+    {
+      "id": "airline-satisfaction",
+      "group": "ml",
+      "title": "Airline Passenger Satisfaction Model",
+      "summary": "A Random Forest classifier that predicts whether an airline passenger was satisfied.",
+      "details": [
+        "Trained locally with scikit-learn",
+        "Categorical columns label-encoded before fitting",
+        "Serialized with Joblib and versioned with Git LFS"
+      ],
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "Joblib",
+        "Git LFS"
       ],
       "url": null,
       "image": null

@@ -8,11 +8,22 @@ def test_unknown_api_routes_are_json_404(site, method, path):
     assert (response.status_code, response.json()) == (404, {"detail": "Not Found"})
 
 
-@pytest.mark.parametrize("path", ["/", "/cv", "/cv/deep/link", "/docs", "/openapi.json"])
-def test_index_is_the_fallback(site, path):
-    response = site.get(path)
+def test_index(site):
+    response = site.get("/?branch=ml")
     assert (response.status_code, response.text) == (200, "<h1>index</h1>")
     assert response.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/cv", "/docs", "/openapi.json", "/projects/typo.webp"])
+def test_unknown_pages_are_404(site, path):
+    assert site.get(path).status_code == 404
+
+
+def test_large_files_are_compressed(site, settings):
+    (settings.dist_dir / "assets" / "big.js").write_text("x" * 5000)
+    response = site.get("/assets/big.js", headers={"Accept-Encoding": "gzip"})
+    assert response.headers["content-encoding"] == "gzip"
+    assert response.text == "x" * 5000
 
 
 def test_assets(site):

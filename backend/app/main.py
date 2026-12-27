@@ -4,11 +4,10 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, StringConstraints
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.types import Scope
 
 from app.content import ContentStore, log
 from app.messages import init_db, save_message
@@ -31,22 +30,6 @@ class ContactMessage(BaseModel):
     website: str = ""  # honeypot: hidden in the form, so only bots fill it in
 
 
-class FrontendFiles(StaticFiles):
-    """Static files, with index.html for unknown paths so frontend routes work on reload.
-
-    StaticFiles itself refuses paths and symlinks that lead outside the directory.
-    """
-
-    async def get_response(self, path: str, scope: Scope) -> Response:
-        try:
-            return await super().get_response(path, scope)
-        except StarletteHTTPException as exc:
-            # A missing asset stays a 404: HTML in place of a script only hides the cause.
-            if exc.status_code != 404 or path.startswith("assets/"):
-                raise
-            return await super().get_response("index.html", scope)
-
-
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     content = ContentStore(settings.content_path)
@@ -55,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Portfolio", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
+    app.add_middleware(GZipMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)  # added last, so it wraps everything
 
     @app.exception_handler(RequestValidationError)
@@ -83,14 +67,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             log.info("Contact message stored")
         return {"ok": True}
 
-    # Without this, unknown API paths would get the frontend's index.html.
+    # Without this, unknown API paths would get the frontend's 404 page.
     @app.api_route("/api", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
     @app.api_route("/api/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
     def unknown_api_route() -> None:
         raise HTTPException(404, "Not Found")
 
     if (settings.dist_dir / "index.html").is_file():
-        app.mount("/", FrontendFiles(directory=settings.dist_dir))
+        app.mount("/", StaticFiles(directory=settings.dist_dir, html=True))
     else:
         log.warning("%s has no index.html: serving the API only. Build the frontend, then restart.", settings.dist_dir)
 

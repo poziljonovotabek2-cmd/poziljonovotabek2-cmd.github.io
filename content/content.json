@@ -108,7 +108,7 @@
         "HTTPX",
         "Docker"
       ],
-      "url": null,
+      "url": "https://github.com/poziljonovotabek2-cmd/tuition-tracker",
       "image": null
     },
     {
@@ -127,7 +127,7 @@
         "Joblib",
         "Git LFS"
       ],
-      "url": null,
+      "url": "https://github.com/poziljonovotabek2-cmd/airline-satisfaction-model",
       "image": null
     },
     {

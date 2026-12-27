@@ -20,8 +20,7 @@ need no restart.
 
 ## Edit the content
 
-Save `../content/content.json` and reload the page. After changing the name, role or about text, also run
-`npm run build` in `../frontend`: link previews read them from the built page. If the file is invalid, the server log says which field is wrong and
+Save `../content/content.json`, then run `npm run build` in `../frontend`: the page has the content built in. If the file is invalid, the server log says which field is wrong and
 the last valid version stays online. The server refuses to start with an invalid file. The allowed fields are in
 `app/content.py`; unknown fields are rejected so that typos are noticed.
 

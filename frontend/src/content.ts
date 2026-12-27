@@ -1,4 +1,4 @@
-/** Shapes served by GET /api/content, plus the tree derived from them. */
+/** Shapes in content.json, plus the tree derived from them. */
 
 export interface Link { label: string; url: string | null }
 export interface Profile {
@@ -44,7 +44,7 @@ function list<T>(v: unknown): T[] {
   return Array.isArray(v) ? (v as T[]) : [];
 }
 
-/** The backend validates the file; this only fills gaps so the UI never meets undefined. */
+/** The backend tests validate the file; this only fills gaps so the UI never meets undefined. */
 export function normalise(raw: unknown): Content {
   if (!isRecord(raw) || !isRecord(raw.profile)) throw new Error("Unexpected content shape");
   const p = raw.profile as Partial<Profile>;

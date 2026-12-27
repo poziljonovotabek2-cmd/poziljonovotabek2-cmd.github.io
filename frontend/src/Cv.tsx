@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ContactForm } from "./ContactForm";
 import { safeUrl, type Branch, type Content, type Link } from "./content";
 import { shotsFor } from "./media";
 import { LEAF } from "./tree/Tree";
@@ -44,12 +43,7 @@ export function Cv({ content, branches, onShowOnTree }: Props) {
       content.education.map((e, i) => (
         <Entry key={i} title={e.degree ?? e.school} sub={e.degree ? e.school : null} when={span(e.start, e.end)} text={e.description} />
       )),
-    contact: () => (
-      <>
-        <DirectRoutes links={content.profile.links} />
-        <ContactForm />
-      </>
-    ),
+    contact: () => <DirectRoutes links={content.profile.links} />,
   };
 
   return (

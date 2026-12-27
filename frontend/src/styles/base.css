@@ -62,16 +62,6 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .text-button:hover { text-decoration-thickness: 2px; }
 
-.status {
-  min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1.25rem; padding: var(--gutter); text-align: center;
-}
-.status h1 { font-size: 2.25rem; margin-bottom: 0.5rem; }
-.status p { max-width: 26rem; }
-.status__stem { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
-.status--loading > * { animation: appear 0.3s 0.25s both; }
-.status--loading .status__stem { stroke-dasharray: 1; animation: draw 1.6s 0.25s var(--ease) both; }
-
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes appear { from { opacity: 0; } }
 

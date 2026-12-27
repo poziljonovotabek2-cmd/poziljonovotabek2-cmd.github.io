@@ -6,10 +6,12 @@ import "./styles/base.css";
 import "./styles/tree.css";
 import "./styles/cv.css";
 import "./styles/print.css";
-import { App } from "./App";
+import raw from "../../content/content.json";
+import { normalise } from "./content";
+import { Site } from "./Site";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Site content={normalise(raw)} />
   </StrictMode>,
 );

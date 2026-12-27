@@ -41,33 +41,13 @@ figcaption { margin-top: 0.5rem; font-size: var(--small); color: var(--ink-soft)
 .about div { display: grid; gap: 1rem; font-size: var(--lead); }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 
-.contact { display: grid; gap: 1.5rem; max-width: 44rem; }
-.routes { margin-bottom: 3rem; }
-.routes h3, .contact__lead h3 { font-size: 1.75rem; }
+.routes h3 { font-size: 1.75rem; }
 .routes ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
 .routes .button { min-width: 10rem; min-height: 3rem; }
-.contact__lead p { margin-top: 0.5rem; }
-.field { display: grid; gap: 0.5rem; align-content: start; }
-.field label { font-weight: 500; }
-.field input, .field textarea {
-  width: 100%; padding: 0.75rem; border: 1px solid var(--ink-soft); border-radius: var(--radius); background: #f8fbf7;
-}
-.field textarea { resize: vertical; min-height: 9rem; }
-.field input:focus-visible, .field textarea:focus-visible { outline-offset: 1px; }
-.field [aria-invalid="true"] { border: 3px double var(--ink); padding: calc(0.75rem - 2px); }
-.field__error { font-weight: 600; font-size: var(--small); }
-.field__count { font-size: var(--small); color: var(--ink-soft); }
-.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.contact__send { display: grid; gap: 1rem; justify-items: start; }
-.contact__problem:not(:empty) { padding: 0.75rem 1rem; border: 1px solid var(--ink); border-radius: var(--radius); font-weight: 500; }
-.sent { display: grid; gap: 0.75rem; justify-items: start; }
-.sent h3 { font-size: 2rem; }
 
 @media (min-width: 700px) {
   /* Each figure grows by its aspect ratio, so the shots share one height. */
   .project__shots { display: flex; }
-  .contact { grid-template-columns: 1fr 1fr; }
-  .contact__lead, .field--wide, .contact__send { grid-column: 1 / -1; }
   .project__facts { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .about:has(img) { grid-template-columns: 12rem minmax(0, 1fr); }
   .entry:has(.entry__when) { grid-template-columns: 10rem minmax(0, 1fr); }

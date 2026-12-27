@@ -9,6 +9,9 @@ Owner: an AI/ML and backend programmer. The site is their CV: who they are, thei
 - Local only: no deploys, no git push, no global installs, no sudo. Stop servers you start, by PID.
 - Backend agent writes only in `backend/`; frontend agent only in `frontend/`. Neither edits SPEC.md or content.json.
 
+## Hosting
+The public site is static: the build puts `content.json` into the page, and visitors get in touch through Telegram or WhatsApp. There is no contact form. The backend below is a separate work sample and a local way to serve the site.
+
 ## API contract (backend on 127.0.0.1:8000)
 - `GET /api/health` -> 200 `{"status":"ok"}`
 - `GET /api/content` -> 200, content.json as is, validated

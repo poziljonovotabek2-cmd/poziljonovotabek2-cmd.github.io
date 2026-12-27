@@ -10,5 +10,5 @@ Project: $ARGUMENTS
 2. Edit `content/content.json`. Fields of a project: `id` (lowercase-with-dashes, unique), `group` (must match a `group` in `skills`), `title`, `summary` (one sentence), `details` (up to 3 short facts), `stack`, `url`, `image`. Unknown `url` or `image` is `null`. The order in the file is the order on the site.
 3. Two projects in one group need at least one different `stack` item each: the tree uses it to tell them apart.
 4. Set `url` to a GitHub repository only after checking that it is public. Never add an email address or a phone number.
-5. For a screenshot, put a `.webp` file in `frontend/public/projects/` and set `image` to `/projects/<file>.webp`.
+5. For a screenshot, put a `.webp` file in `frontend/public/projects/` and set `image` to `/projects/<file>.webp`. Images on other websites are blocked by the page's security policy.
 6. Run `cd frontend && npm test && npm run build`, then show the user the text you added.

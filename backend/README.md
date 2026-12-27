@@ -6,7 +6,7 @@ frontend from `../frontend/dist`.
 ## Run
 
 ```sh
-cd /home/devhouse/portfolio/backend
+cd backend
 python3 -m venv .venv                          # first time only
 .venv/bin/pip install -r requirements.txt      # first time only
 .venv/bin/uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000 --no-proxy-headers

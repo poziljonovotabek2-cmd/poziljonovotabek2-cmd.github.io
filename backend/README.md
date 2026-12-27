@@ -20,7 +20,7 @@ need no restart.
 
 ## Edit the content
 
-Run `./admin` in the project folder for an editor in the browser, at http://127.0.0.1:8001/admin/. It checks the
+Run `./admin` in the project folder for an editor in the browser, at http://127.0.0.1:8765/admin/. It checks the
 content, saves it and rebuilds the site. It has no login, so never put it online.
 
 Or edit by hand: Save `../content/content.json`, then run `npm run build` in `../frontend`. The page has the content built in, so visitors

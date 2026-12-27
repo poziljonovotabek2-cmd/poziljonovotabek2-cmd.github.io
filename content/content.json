@@ -8,6 +8,10 @@
     "photo": null,
     "links": [
       {
+        "label": "Email",
+        "url": "mailto:poziljonovotabek2@gmail.com"
+      },
+      {
         "label": "GitHub",
         "url": "https://github.com/poziljonovotabek2-cmd"
       },

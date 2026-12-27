@@ -7,11 +7,13 @@ import "./styles/tree.css";
 import "./styles/cv.css";
 import "./styles/print.css";
 import raw from "../../content/content.json";
-import { normalise } from "./content";
+import type { Content } from "./content";
 import { Site } from "./Site";
+
+const content: Content = raw; // so a missing or misspelt field fails the build
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Site content={normalise(raw)} />
+    <Site content={content} />
   </StrictMode>,
 );

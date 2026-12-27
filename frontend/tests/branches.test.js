@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runnerImport } from "vite";
 
-const { deriveBranches, normalise } = (await runnerImport(new URL("../src/content.ts", import.meta.url).pathname)).module;
+const { deriveBranches } = (await runnerImport(new URL("../src/content.ts", import.meta.url).pathname)).module;
 
-const content = normalise(JSON.parse(readFileSync(new URL("../../content/content.json", import.meta.url), "utf8")));
+const content = JSON.parse(readFileSync(new URL("../../content/content.json", import.meta.url), "utf8"));
 
 test("every project is on the tree exactly once, on its own branch", () => {
   const onTree = deriveBranches(content).flatMap((b) => b.leaves.map((l) => `${b.id}/${l.project.id}`));

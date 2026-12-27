@@ -81,7 +81,10 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
                     {state !== "on" && (
                       <rect
                         x={area.x} y={area.y} width={area.w} height={area.h} fill="transparent" className="branch__area"
-                        onClick={() => onBranch(b.id)}
+                        onClick={() => {
+                          setHovered(null); // this area disappears now, so it never sees the pointer leave
+                          onBranch(b.id);
+                        }}
                         onPointerEnter={() => setHovered(b.id)}
                         onPointerLeave={() => setHovered(null)}
                       />

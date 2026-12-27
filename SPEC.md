@@ -5,7 +5,7 @@ Owner: an AI/ML and backend programmer. The site is their CV: who they are, thei
 ## Hard rules
 - `content/content.json` is the only source of facts. Never invent names, metrics, employers, dates, testimonials, links or achievements.
 - `null` or `[]` means unknown: the site hides that field/section gracefully. Exception: with `profile.name` null, show the text "Your Name".
-- Never put an email address or other personal data in code, content, commits or your report. Do not read files outside /home/devhouse/portfolio, except images in /home/devhouse/NightBreach/previews (frontend only; may be copied).
+- The owner's contact links, email included, belong only in `content.json`. Put no other personal data in code, content, commits or your report. Do not read files outside /home/devhouse/portfolio, except images in /home/devhouse/NightBreach/previews (frontend only; may be copied).
 - Local only: no deploys, no git push, no global installs, no sudo. Stop servers you start, by PID.
 - Backend agent writes only in `backend/`; frontend agent only in `frontend/`. Neither edits SPEC.md or content.json.
 

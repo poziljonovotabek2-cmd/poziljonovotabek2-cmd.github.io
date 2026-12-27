@@ -3,6 +3,7 @@
   :root { --paper: #fff; --paper-lift: #fff; --ink: #000; --ink-soft: #333; --line: #bbb; }
   html, body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
   .skip, .contents, .tree, .panel, .cv__bar, .section--contact, .text-button, .project__shots, .sprig svg, .plate > [role="status"] { display: none !important; }
+  .print-only { display: inline; }
   .plate { display: block; min-height: 0; padding: 0 0 10pt; }
   .title, .plate--walking .title { padding: 0; }
   .title h1, .plate--walking .title h1 { font-size: 30pt; }
@@ -26,7 +27,7 @@
   .entry { break-inside: avoid; }
   .entry + .entry { margin-top: 8pt; }
   .entry h3 { font-size: 12pt; }
-  /* Chat links that carry a phone number print as their label only. */
-  .title a[href^="http"]:not([href*="wa.me"], [href*="whatsapp.com"])::after,
-  .cv a[href^="http"]:not([href*="wa.me"], [href*="whatsapp.com"])::after { content: " (" attr(href) ")"; word-break: break-all; }
+  /* A PDF keeps the address of its links, and this one holds a phone number. */
+  .title li:has([href*="wa.me"], [href*="whatsapp.com"]) { display: none; }
+  :is(.title, .cv) a[href^="http"]::after { content: " (" attr(href) ")"; word-break: break-all; }
 }

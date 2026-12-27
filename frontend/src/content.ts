@@ -37,39 +37,6 @@ export interface Content {
   experience: Experience[];
 }
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-function list<T>(v: unknown): T[] {
-  return Array.isArray(v) ? (v as T[]) : [];
-}
-
-/** The backend tests validate the file; this only fills gaps so the UI never meets undefined. */
-export function normalise(raw: unknown): Content {
-  if (!isRecord(raw) || !isRecord(raw.profile)) throw new Error("Unexpected content shape");
-  const p = raw.profile as Partial<Profile>;
-  return {
-    profile: {
-      name: p.name ?? null,
-      role: p.role ?? null,
-      tagline: p.tagline ?? null,
-      about: p.about ?? null,
-      location: p.location ?? null,
-      photo: p.photo ?? null,
-      links: list<Link>(p.links),
-    },
-    skills: list<SkillGroup>(raw.skills).map((s) => ({ ...s, items: list<string>(s.items) })),
-    projects: list<Project>(raw.projects).map((x) => ({
-      ...x,
-      details: list<string>(x.details),
-      stack: list<string>(x.stack),
-    })),
-    achievements: list<Achievement>(raw.achievements),
-    education: list<Education>(raw.education),
-    experience: list<Experience>(raw.experience),
-  };
-}
-
 /** Only follow links with a harmless scheme, whatever ends up in content.json. */
 export function safeUrl(url: string | null | undefined): string | null {
   if (!url) return null;

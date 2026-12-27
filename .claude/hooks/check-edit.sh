@@ -11,8 +11,8 @@ from app.settings import Settings
 try:
     ContentStore(Settings().content_path)
 except ContentError as exc:
-    sys.exit(str(exc))' 2>&1) ;;
-  "$root"/frontend/src/*.ts|"$root"/frontend/src/*.tsx)
+    sys.exit(str(exc))' 2>&1 && cd ../frontend && npm run -s typecheck 2>&1) ;;
+  "$root"/frontend/src/*.ts|"$root"/frontend/src/*.tsx|"$root"/frontend/vite.config.ts|"$root"/frontend/tests/*)
     out=$(cd "$root/frontend" && npm run -s typecheck 2>&1 && npm test -s 2>&1) ;;
   "$root"/backend/*.py)
     out=$(cd "$root/backend" && .venv/bin/python -m pytest -q 2>&1) ;;

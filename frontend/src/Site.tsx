@@ -17,9 +17,6 @@ export function Site({ content }: { content: Content }) {
   const project = branch?.leaves.find((l) => l.project.id === path.project)?.project ?? only;
 
   const name = profile.name ?? "Your Name";
-  useEffect(() => {
-    document.title = [profile.name, profile.role ?? "CV"].filter(Boolean).join(", ");
-  }, [profile.name, profile.role]);
 
   // Back and Forward can remove the focused element; without this, Tab would then skip the panel.
   const shown = `${branch?.id}/${project?.id}`;
@@ -43,8 +40,11 @@ export function Site({ content }: { content: Content }) {
     });
 
   const chooseBranch = (id: string) => go({ branch: id, project: null });
+  /** A branch's only project shows without being named; naming it would add a Back step that changes nothing. */
+  const goToProject = (branchId: string, projectId: string) =>
+    go({ branch: branchId, project: branches.find((b) => b.id === branchId)?.leaves.length === 1 ? null : projectId });
   const chooseProject = (branchId: string, projectId: string) => {
-    go({ branch: branchId, project: projectId });
+    goToProject(branchId, projectId);
     revealPanel();
   };
   const backToRoot = () => {
@@ -59,14 +59,18 @@ export function Site({ content }: { content: Content }) {
     revealPanel();
   };
   const showOnTree = (branchId: string, projectId: string) => {
-    go({ branch: branchId, project: projectId });
+    goToProject(branchId, projectId);
     top.current?.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
     // The project's button can take focus only once its branch has grown.
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       const pick = top.current?.querySelector<HTMLElement>(".pick[aria-current]");
       pick?.focus({ preventScroll: true });
       pick?.scrollIntoView({ behavior: scrollBehaviour(), block: "center" });
     }, GROW_MS + 100);
+    // The visitor has moved on: do not pull them back.
+    for (const type of ["pointerdown", "keydown", "wheel"]) {
+      window.addEventListener(type, () => clearTimeout(timer), { once: true });
+    }
   };
 
   const skillTotal = branches.reduce((n, b) => n + b.skills.length, 0);

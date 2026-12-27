@@ -20,9 +20,12 @@ need no restart.
 
 ## Edit the content
 
-Save `../content/content.json`, then run `npm run build` in `../frontend`: the page has the content built in. If the file is invalid, the server log says which field is wrong and
-the last valid version stays online. The server refuses to start with an invalid file. The allowed fields are in
-`app/content.py`; unknown fields are rejected so that typos are noticed.
+Save `../content/content.json`, then run `npm run build` in `../frontend`. The page has the content built in, so visitors
+see a change only after a build, and nothing falls back to an older version. Mistakes are caught before that: a missing
+or misspelt field fails these tests and the build, and the publish workflow runs both.
+
+The API reads the file by itself. It refuses to start with an invalid file, and if an edit breaks the file while it runs,
+`/api/content` keeps the last valid version and the log names the field. The allowed fields are in `app/content.py`.
 
 ## Read messages
 

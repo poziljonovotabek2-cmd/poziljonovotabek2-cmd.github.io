@@ -1,31 +1,31 @@
 import type { Project } from "./content";
+import type { Ui } from "./text";
 
-export interface Shot { src: string; srcSet?: string; width: number; height: number; alt: string; caption: string }
+interface Picture { src: string; srcSet?: string; width: number; height: number; text: keyof Ui["shots"] }
+export type Shot = Omit<Picture, "text"> & { alt: string; caption: string }
 
 /** Screenshots kept in public/projects, by project id. A project's own `image` in content.json wins. */
-const SHOTS: Record<string, Shot[]> = {
+const SHOTS: Record<string, Picture[]> = {
   "night-breach": [
     {
       src: "/projects/night-breach-title-1280.webp",
       srcSet: "/projects/night-breach-title-720.webp 720w, /projects/night-breach-title-1280.webp 1280w",
       width: 1280,
       height: 720,
-      alt: "Night Breach title screen: a soldier in a gas mask and night-vision goggles beside the Play Survival and Training buttons.",
-      caption: "Title screen",
+      text: "title",
     },
     {
       src: "/projects/night-breach-wave-800.webp",
       width: 800,
       height: 360,
-      alt: "Night Breach in play: a low-poly zombie stands in a dim hangar, with on-screen aim, fire, swap and reload controls.",
-      caption: "In play, wave 1",
+      text: "wave",
     },
   ],
 };
 
-export function shotsFor(project: Project): Shot[] {
+export function shotsFor(project: Project, ui: Ui): Shot[] {
   if (project.image) {
-    return [{ src: project.image, width: 1280, height: 720, alt: `Screenshot of ${project.title}`, caption: project.title }];
+    return [{ src: project.image, width: 1280, height: 720, alt: ui.screenshot(project.title), caption: project.title }];
   }
-  return SHOTS[project.id] ?? [];
+  return (SHOTS[project.id] ?? []).map(({ text, ...shot }) => ({ ...shot, ...ui.shots[text] }));
 }

@@ -26,14 +26,16 @@ export interface TreeLayout { mode: "crown" | "vine"; height: number; fibres: Fi
 
 const CROWN_MIN_WIDTH = 620;
 
+// shortcut: label widths are estimated from their length at the width of Cyrillic, measure them if a wider script overlaps.
+const labelWidth = (b: Branch) => b.label.length * 10.4 + 36;
+
 /** Whether the upright tree has room for its labels, which are HTML and grow with the text size `u`. */
 export function fitsCrown(branches: Branch[], W: number, u: number): boolean {
   const w = W / u;
   const projects = Math.max(0, ...branches.map((b) => b.leaves.length));
-  // shortcut: label widths are estimated from their length, measure them if a wide script overlaps.
-  const labels = branches.map((b) => b.label.length * 8.6 + 36);
+  const labels = branches.map(labelWidth);
   const gap = (w * 0.67) / Math.max(1, branches.length - 1);
-  return w >= CROWN_MIN_WIDTH && w * 0.8 >= projects * 188 && labels.every((l, i) => i === 0 || (l + labels[i - 1]!) / 2 + 8 <= gap);
+  return w >= CROWN_MIN_WIDTH && w * 0.8 >= projects * (projects > 2 ? 166 : 188) && labels.every((l, i) => i === 0 || (l + labels[i - 1]!) / 2 + 8 <= gap);
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -99,7 +101,7 @@ export function crown(branches: Branch[], W: number, H: number, grown: number[])
     // Outer branches leave the trunk first, so bundles never cross.
     const beyond = i < chosenIdx ? i : n - 1 - i;
     const ny = blend(H * (0.6 + Math.abs(fromMid) * 0.03), H * 0.655, H * Math.max(0.6, 0.76 - 0.075 * beyond));
-    const topY = blend(H * (0.2 + Math.abs(fromMid) * 0.075), Math.max(172, H * 0.23), ny - 62);
+    const topY = blend(H * (0.2 + Math.abs(fromMid) * 0.075), Math.max(204, H * 0.23), ny - 62);
     const lean = fromMid * 26 * idle;
     const stemX = (y: number) => nx + lean * Math.pow((ny - y) / Math.max(1, ny - topY), 2);
 
@@ -148,8 +150,10 @@ export function crown(branches: Branch[], W: number, H: number, grown: number[])
       projects.push({ x, y });
     });
 
+    // A long label may lean out of the stage, but not as far as the text beside it.
+    const reach = Math.min(W / 2, labelWidth(b) / 2 - 20);
     out.push({
-      label: { x: nx, y: ny },
+      label: { x: Math.min(W - reach, Math.max(reach, nx)), y: ny },
       area: { x: nx - blend(W * 0.15, W * 0.2, 62), y: topY - 70, w: blend(W * 0.3, W * 0.4, 124), h: ny - topY + 90 },
       skills: labels,
       projects,

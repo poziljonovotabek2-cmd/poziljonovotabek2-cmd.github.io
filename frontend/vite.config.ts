@@ -19,7 +19,7 @@ export default defineConfig({
       transformIndexHtml: (html) =>
         html
           .replaceAll("%CV_TITLE%", () => escape([name, role].filter(Boolean).join(", ") || "CV"))
-          .replaceAll("%CV_ABOUT%", () => escape(about ?? "A CV laid out as a decision tree.")),
+          .replaceAll("%CV_ABOUT%", () => escape((about ?? "A CV laid out as a decision tree.").split(/\n{2,}/)[0]!)),
     },
     {
       name: "csp",

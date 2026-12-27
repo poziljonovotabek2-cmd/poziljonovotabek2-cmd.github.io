@@ -1,4 +1,5 @@
 /** Shapes in content.json, plus the tree derived from them. */
+import type { Lang, Ui } from "./text";
 
 export interface Link { label: string; url: string | null }
 export interface Profile {
@@ -35,12 +36,44 @@ export interface Content {
   achievements: Achievement[];
   education: Education[];
   experience: Experience[];
+  /** By language, then by the exact English text. */
+  translations?: Partial<Record<Lang, Record<string, string>>>;
+}
+
+/** The same content in another language. A text without a translation stays English; ids, urls and `stack` never change. */
+export function translate(content: Content, lang: Lang): Content {
+  const words = content.translations?.[lang];
+  if (!words) return content;
+  const t = (text: string) => (Object.hasOwn(words, text) ? words[text]! : text);
+  const opt = (text: string | null) => text && t(text);
+  const { profile: p } = content;
+  return {
+    ...content,
+    profile: {
+      ...p, name: opt(p.name), role: opt(p.role), tagline: opt(p.tagline), about: opt(p.about), location: opt(p.location),
+      links: p.links.map((l) => ({ ...l, label: t(l.label) })),
+    },
+    skills: content.skills.map((s) => ({ ...s, label: t(s.label), items: s.items.map(t) })),
+    projects: content.projects.map((x) => ({ ...x, title: t(x.title), summary: opt(x.summary), details: x.details.map(t) })),
+    achievements: content.achievements.map((a) => ({ ...a, title: t(a.title), date: opt(a.date), description: opt(a.description) })),
+    education: content.education.map((e) => ({
+      ...e, school: t(e.school), degree: opt(e.degree), start: opt(e.start), end: opt(e.end), description: opt(e.description),
+    })),
+    experience: content.experience.map((e) => ({
+      ...e, company: t(e.company), role: opt(e.role), start: opt(e.start), end: opt(e.end), description: opt(e.description),
+    })),
+  };
 }
 
 /** Only follow links with a harmless scheme, whatever ends up in content.json. */
 export function safeUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   return /^(https?:|mailto:|tel:|\/(?!\/))/i.test(url) ? url : null;
+}
+
+/** A project hosted anywhere but GitHub's code pages is one that visitors can use. */
+export function isLive(project: Project): boolean {
+  return safeUrl(project.url) !== null && !/^https?:\/\/(www\.)?github\.com\//i.test(project.url!);
 }
 
 export interface TreeLeaf {
@@ -54,10 +87,8 @@ export interface Branch {
   skills: string[];
   leaves: TreeLeaf[];
   /** The second question, asked only where a branch forks. */
-  question: string | null;
+  question: keyof Ui["questions"] | null;
 }
-
-export const ROOT_QUESTION = "What brings you here?";
 
 function labelFromId(id: string): string {
   const words = id.replace(/[-_]+/g, " ").trim();
@@ -82,11 +113,7 @@ export function deriveBranches(content: Content): Branch[] {
       label: groups[0]?.label ?? labelFromId(id),
       skills: [...new Set(groups.flatMap((g) => g.items))],
       leaves,
-      question: leaves.length > 1 ? (splits ? "Built with?" : "Which project?") : null,
+      question: leaves.length > 1 ? (splits ? "stack" : "project") : null,
     };
   });
-}
-
-export function count(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }

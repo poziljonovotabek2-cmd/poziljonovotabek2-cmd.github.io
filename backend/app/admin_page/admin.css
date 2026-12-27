@@ -5,7 +5,7 @@ h1 { margin: 0 auto 0 0; font-size: 1.5rem; }
 h2 { margin: 2.5rem 0 0.75rem; }
 [role="status"] { flex-basis: 100%; margin: 0; white-space: pre-wrap; }
 [role="status"]:empty { display: none; }
-[role="status"].problem { color: #a3152d; font-weight: 600; }
+.problem { color: #a3152d; font-weight: 600; }
 a { color: inherit; }
 details { margin-bottom: 0.75rem; padding: 0.75rem 1rem; border: 1px solid #9fb09f; border-radius: 8px; background: #ebf1e9; }
 summary { cursor: pointer; font-weight: 600; }
@@ -15,5 +15,10 @@ input, textarea, select { display: block; width: 100%; margin-top: 0.25rem; padd
 button { padding: 0.5rem 1rem; border: 1px solid #1d2d21; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 button:hover, [type="submit"] { background: #1d2d21; color: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
+fieldset { min-width: 0; margin: 1rem 0 0; padding: 0.75rem 0 0; border: 0; border-top: 1px solid #9fb09f; }
+legend { float: left; width: 100%; padding: 0; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+fieldset > small { clear: both; }
+fieldset label { margin-top: 0.5rem; }
+fieldset textarea { field-sizing: content; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 :focus-visible { outline: 3px solid #1d2d21; outline-offset: 2px; }

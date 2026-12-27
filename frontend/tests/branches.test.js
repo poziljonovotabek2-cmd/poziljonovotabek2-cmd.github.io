@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { runnerImport } from "vite";
 
 const load = async (path) => (await runnerImport(new URL(path, import.meta.url).pathname)).module;
-const { deriveBranches } = await load("../src/content.ts");
+const { deriveBranches, isLive } = await load("../src/content.ts");
 const { fitsCrown } = await load("../src/tree/layout.ts");
 
 const content = JSON.parse(readFileSync(new URL("../../content/content.json", import.meta.url), "utf8"));
@@ -17,9 +17,9 @@ test("every project is on the tree exactly once, on its own branch", () => {
 test("a fork asks what tells its projects apart, or which project when nothing does", () => {
   const project = (id, stack) => ({ ...content.projects[0], id, group: "g", stack });
   const fork = (a, b) => deriveBranches({ ...content, skills: [], projects: [project("a", a), project("b", b)] })[0];
-  assert.equal(fork(["X", "Y"], ["X", "Z"]).question, "Built with?");
+  assert.equal(fork(["X", "Y"], ["X", "Z"]).question, "stack");
   assert.deepEqual(fork(["X", "Y"], ["X", "Z"]).leaves.map((l) => l.splitOn), ["Y", "Z"]);
-  assert.equal(fork(["X"], ["X", "Z"]).question, "Which project?");
+  assert.equal(fork(["X"], ["X", "Z"]).question, "project");
 });
 
 test("the upright tree is used only when its labels fit", () => {
@@ -28,4 +28,10 @@ test("the upright tree is used only when its labels fit", () => {
   assert.equal(fitsCrown(branches(3, 4), 770, 1), false);
   assert.equal(fitsCrown(branches(5, 1), 770, 1), false);
   assert.equal(fitsCrown(branches(3, 2), 770, 2), false);
+});
+
+test("a project invites visitors to try it only when its link is more than its code", () => {
+  const live = (url) => isLive({ ...content.projects[0], url });
+  assert.equal(live("https://someone.github.io/app/"), true);
+  assert.deepEqual(["https://github.com/someone/app", null, "javascript:alert(1)"].map(live), [false, false, false]);
 });

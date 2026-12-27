@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { pickLang, type Lang } from "./text";
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,15 +77,51 @@ export function usePath(): [Path, (next: Path) => void] {
     return () => window.removeEventListener("popstate", sync);
   }, []);
   const go = useCallback((next: Path) => {
-    const q = new URLSearchParams();
-    if (next.branch) q.set("branch", next.branch);
-    if (next.project) q.set("project", next.project);
+    const q = new URLSearchParams(window.location.search);
+    for (const key of ["branch", "project"] as const) {
+      if (next[key]) q.set(key, next[key]);
+      else q.delete(key);
+    }
     const search = q.toString();
     const url = window.location.pathname + (search ? `?${search}` : "");
     if (url !== window.location.pathname + window.location.search) window.history.pushState(null, "", url);
     setPath(next);
   }, []);
   return [path, go];
+}
+
+function putLang(lang: Lang) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("lang") === lang) return;
+  url.searchParams.set("lang", lang);
+  window.history.replaceState(null, "", url);
+}
+
+/** The address decides, so a link can carry its language; then the visitor's earlier choice, then the device. */
+export function useLang(): [Lang, (next: Lang) => void] {
+  const [lang, setLang] = useState(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("lang");
+    } catch { /* storage is blocked */ }
+    return pickLang([new URLSearchParams(window.location.search).get("lang"), saved, ...navigator.languages]);
+  });
+  useEffect(() => {
+    // Back can land on an address that names the language the visitor has since left.
+    const sync = () => {
+      if (new URLSearchParams(window.location.search).has("lang")) putLang(lang);
+    };
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [lang]);
+  const choose = (next: Lang) => {
+    setLang(next);
+    putLang(next);
+    try {
+      localStorage.setItem("lang", next);
+    } catch { /* the address still holds the choice */ }
+  };
+  return [lang, choose];
 }
 
 /** Follows the device until the visitor picks a theme. The colours are light-dark() pairs in base.css. */

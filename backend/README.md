@@ -30,6 +30,9 @@ or misspelt field fails these tests and the build, and the publish workflow runs
 The API reads the file by itself. It refuses to start with an invalid file, and if an edit breaks the file while it runs,
 `/api/content` keeps the last valid version and the log names the field. The allowed fields are in `app/content.py`.
 
+New or changed text needs an Uzbek and a Russian entry in `translations`, with the exact English text as the key. A text
+without one is shown in English. The editor has a box for each under "Translations", and drops unused entries on save.
+
 ## Read messages
 
 ```sh

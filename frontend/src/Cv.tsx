@@ -1,39 +1,41 @@
 import type { ReactNode } from "react";
-import { safeUrl, type Branch, type Content, type Link } from "./content";
+import { isLive, safeUrl, type Branch, type Content, type Link, type Project } from "./content";
 import { shotsFor } from "./media";
+import type { Ui } from "./text";
 import { LEAF } from "./tree/Tree";
 
-type SectionId = "about" | "projects" | "skills" | "experience" | "achievements" | "education" | "contact";
+type SectionId = keyof Ui["sections"];
 
 /** Sections that have something to say, in reading order. */
-export function visibleSections(c: Content): { id: SectionId; title: string }[] {
+export function visibleSections(c: Content): SectionId[] {
   const { about, photo } = c.profile;
-  const all: [SectionId, string, boolean][] = [
-    ["about", "About", Boolean(about || photo)],
-    ["projects", "Projects", c.projects.length > 0],
-    ["skills", "Skills", c.skills.some((s) => s.items.length > 0)],
-    ["experience", "Experience", c.experience.length > 0],
-    ["achievements", "Achievements", c.achievements.length > 0],
-    ["education", "Education", c.education.length > 0],
-    ["contact", "Contact", c.profile.links.some((l) => CONVERSATION.test(l.url ?? ""))],
+  const all: [SectionId, boolean][] = [
+    ["about", Boolean(about || photo)],
+    ["projects", c.projects.length > 0],
+    ["skills", c.skills.some((s) => s.items.length > 0)],
+    ["experience", c.experience.length > 0],
+    ["achievements", c.achievements.length > 0],
+    ["education", c.education.length > 0],
+    ["contact", c.profile.links.some((l) => CONVERSATION.test(l.url ?? ""))],
   ];
-  return all.filter(([, , show]) => show).map(([id, title]) => ({ id, title }));
+  return all.filter(([, show]) => show).map(([id]) => id);
 }
 
 interface Props {
+  ui: Ui;
   content: Content;
   branches: Branch[];
   onShowOnTree: (branchId: string, projectId: string) => void;
 }
 
-export function Cv({ content, branches, onShowOnTree }: Props) {
+export function Cv({ ui, content, branches, onShowOnTree }: Props) {
   const bodies: Record<SectionId, () => ReactNode> = {
-    about: () => <About content={content} />,
-    projects: () => <Projects content={content} branches={branches} onShowOnTree={onShowOnTree} />,
+    about: () => <About ui={ui} content={content} />,
+    projects: () => <Projects ui={ui} content={content} branches={branches} onShowOnTree={onShowOnTree} />,
     skills: () => <Skills content={content} />,
     experience: () =>
       content.experience.map((e, i) => (
-        <Entry key={i} title={e.role ?? e.company} sub={e.role ? e.company : null} when={span(e.start, e.end)} text={e.description} />
+        <Entry key={i} title={e.role ?? e.company} sub={e.role ? e.company : null} when={span(ui, e.start, e.end)} text={e.description} />
       )),
     achievements: () =>
       content.achievements.map((a, i) => (
@@ -41,20 +43,20 @@ export function Cv({ content, branches, onShowOnTree }: Props) {
       )),
     education: () =>
       content.education.map((e, i) => (
-        <Entry key={i} title={e.degree ?? e.school} sub={e.degree ? e.school : null} when={span(e.start, e.end)} text={e.description} />
+        <Entry key={i} title={e.degree ?? e.school} sub={e.degree ? e.school : null} when={span(ui, e.start, e.end)} text={e.description} />
       )),
-    contact: () => <DirectRoutes links={content.profile.links} />,
+    contact: () => <DirectRoutes ui={ui} links={content.profile.links} />,
   };
 
   return (
     <div className="cv" id="cv" tabIndex={-1}>
       <div className="cv__bar">
-        <p>The whole CV</p>
-        <button type="button" className="button button--quiet" onClick={() => window.print()}>Print or save as PDF</button>
+        <p>{ui.wholeCv}</p>
+        <button type="button" className="button button--quiet" onClick={() => window.print()}>{ui.print}</button>
       </div>
-      {visibleSections(content).map(({ id, title }) => (
+      {visibleSections(content).map((id) => (
         <section key={id} id={id} className={`section section--${id}`} aria-labelledby={`${id}-title`}>
-          <h2 id={`${id}-title`}>{title}</h2>
+          <h2 id={`${id}-title`}>{ui.sections[id]}</h2>
           <div className="section__body">{bodies[id]()}</div>
         </section>
       ))}
@@ -62,8 +64,8 @@ export function Cv({ content, branches, onShowOnTree }: Props) {
   );
 }
 
-function span(start: string | null, end: string | null): string | null {
-  return [start, end].filter(Boolean).join(" to ") || null;
+function span(ui: Ui, start: string | null, end: string | null): string | null {
+  return start && end ? ui.range(start, end) : start || end;
 }
 
 function Entry(props: { title: string; sub: string | null; when: string | null; text: string | null; url?: string | null }) {
@@ -101,7 +103,7 @@ export function Links({ links }: { links: Link[] }) {
 /** Links that open a conversation, as opposed to a page to read. */
 const CONVERSATION = /^(mailto:|tel:|https?:\/\/(www\.)?(t\.me|telegram\.me|wa\.me|api\.whatsapp\.com)\/)/i;
 
-function DirectRoutes({ links }: { links: Link[] }) {
+function DirectRoutes({ ui, links }: { ui: Ui; links: Link[] }) {
   const routes = links.flatMap((l) => {
     const url = safeUrl(l.url);
     return url && CONVERSATION.test(url) ? [{ label: l.label, url }] : [];
@@ -109,7 +111,7 @@ function DirectRoutes({ links }: { links: Link[] }) {
   if (!routes.length) return null;
   return (
     <div className="routes">
-      <h3>Message me directly</h3>
+      <h3>{ui.messageMe}</h3>
       <ul>
         {routes.map((r) => <li key={r.url}><a className="button" href={r.url}>{r.label}</a></li>)}
       </ul>
@@ -117,10 +119,10 @@ function DirectRoutes({ links }: { links: Link[] }) {
   );
 }
 
-function About({ content: { profile } }: { content: Content }) {
+function About({ ui, content: { profile } }: { ui: Ui; content: Content }) {
   return (
     <div className="about">
-      {profile.photo && <img src={profile.photo} alt={profile.name ? `Portrait of ${profile.name}` : "Portrait"} loading="lazy" />}
+      {profile.photo && <img src={profile.photo} alt={ui.portrait(profile.name)} loading="lazy" />}
       <div>
         {profile.about?.split(/\n{2,}/).map((p) => <p key={p}>{p}</p>)}
       </div>
@@ -128,12 +130,19 @@ function About({ content: { profile } }: { content: Content }) {
   );
 }
 
-function Projects({ content, branches, onShowOnTree }: Props) {
+export function ProjectLink({ ui, project }: { ui: Ui; project: Project }) {
+  const url = safeUrl(project.url);
+  if (!url) return null;
+  return isLive(project)
+    ? <p><a className="button" href={url}>{ui.tryIt(project.title)}</a></p>
+    : <p><a href={url}>{ui.visit(project.title)}</a></p>;
+}
+
+function Projects({ ui, content, branches, onShowOnTree }: Props) {
   const github = content.profile.links.find((l) => l.url?.startsWith("https://github.com/"))?.url;
   const projects = content.projects.map((p) => {
     const branch = branches.find((b) => b.id === p.group);
-    const shots = shotsFor(p);
-    const url = safeUrl(p.url);
+    const shots = shotsFor(p, ui);
     return (
       <article key={p.id} className="project">
         <header>
@@ -143,11 +152,11 @@ function Projects({ content, branches, onShowOnTree }: Props) {
         <div className="project__facts">
           {p.details.length > 0 && <ul className="notes">{p.details.map((d) => <li key={d}>{d}</li>)}</ul>}
           <div className="project__side">
-            {p.stack.length > 0 && <p className="stack"><b>Built with</b> {p.stack.join(", ")}</p>}
-            {url && <p><a href={url}>Visit {p.title}</a></p>}
+            {p.stack.length > 0 && <p className="stack"><b>{ui.builtWith}</b> {p.stack.join(", ")}</p>}
+            <ProjectLink ui={ui} project={p} />
             {branch && (
               <button type="button" className="text-button" onClick={() => onShowOnTree(branch.id, p.id)}>
-                Find it on the {branch.label} branch<span className="sr-only">: {p.title}</span>
+                {ui.findOnBranch(branch.label)}<span className="sr-only">: {p.title}</span>
               </button>
             )}
           </div>
@@ -168,7 +177,7 @@ function Projects({ content, branches, onShowOnTree }: Props) {
   return (
     <>
       {projects}
-      {github && <p className="more">These are a few of my projects. <a href={github}>See all of them on GitHub</a></p>}
+      {github && <p className="more">{ui.someProjects} <a href={github}>{ui.allOnGithub}</a></p>}
     </>
   );
 }

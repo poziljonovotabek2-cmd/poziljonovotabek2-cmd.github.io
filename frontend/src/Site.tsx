@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef } from "react";
-import { count, deriveBranches, type Content } from "./content";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { deriveBranches, translate, type Content } from "./content";
 import { Cv, Links, visibleSections } from "./Cv";
-import { scrollBehaviour, usePath, useTheme } from "./hooks";
+import { scrollBehaviour, useLang, usePath, useTheme } from "./hooks";
 import { Panel } from "./Panel";
+import { LANGS, UI, type Lang } from "./text";
 import { GROW_MS, Tree } from "./tree/Tree";
 
-export function Site({ content }: { content: Content }) {
+export function Site({ content: original }: { content: Content }) {
+  const [lang, setLang] = useLang();
+  const ui = UI[lang];
+  const content = useMemo(() => translate(original, lang), [original, lang]);
   const { profile } = content;
   const branches = useMemo(() => deriveBranches(content), [content]);
   const [path, go] = usePath();
@@ -18,6 +22,11 @@ export function Site({ content }: { content: Content }) {
   const project = branch?.leaves.find((l) => l.project.id === path.project)?.project ?? only;
 
   const name = profile.name ?? "Your Name";
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = [profile.name, profile.role].filter(Boolean).join(", ") || "CV"; // as in vite.config.ts
+  }, [lang, profile]);
 
   // Back and Forward can remove the focused element; without this, Tab would then skip the panel.
   const shown = `${branch?.id}/${project?.id}`;
@@ -80,24 +89,33 @@ export function Site({ content }: { content: Content }) {
 
   return (
     <>
-      <a className="skip" href="#cv">Skip to the whole CV</a>
+      <a className="skip" href="#cv">{ui.skip}</a>
       <main>
-        <section className={`plate${branch ? " plate--walking" : ""}`} ref={top} aria-label="Introduction">
-          <nav className="contents" aria-label="Sections">
+        <section className={`plate${branch ? " plate--walking" : ""}`} ref={top} aria-label={ui.introduction}>
+          <nav className="contents" aria-label={ui.sectionsNav}>
             <ul>
-              {sections.map((s) => (
-                <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
+              {sections.map((id) => (
+                <li key={id}><a href={`#${id}`}>{ui.sections[id]}</a></li>
               ))}
             </ul>
-            <button type="button" className="theme" onClick={switchTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                {theme === "dark" ? (
-                  <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-                ) : (
-                  <path d="M16.5 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
-                )}
-              </svg>
-            </button>
+            <div className="switches">
+              <div className="langs" role="group" aria-label={ui.language}>
+                {(Object.keys(LANGS) as Lang[]).map((l) => (
+                  <button key={l} type="button" className="switch" lang={l} aria-label={LANGS[l]} aria-pressed={l === lang} onClick={() => setLang(l)}>
+                    {l.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="switch" onClick={switchTheme} aria-label={theme === "dark" ? ui.toLight : ui.toDark}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  {theme === "dark" ? (
+                    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+                  ) : (
+                    <path d="M16.5 12a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+                  )}
+                </svg>
+              </button>
+            </div>
           </nav>
 
           <header className="title">
@@ -110,6 +128,7 @@ export function Site({ content }: { content: Content }) {
 
           {branches.length > 0 && (
             <Tree
+              ui={ui}
               branches={branches}
               branchId={branch?.id ?? null}
               projectId={project?.id ?? null}
@@ -121,6 +140,7 @@ export function Site({ content }: { content: Content }) {
           <div className="panel">
             {branch ? (
               <Panel
+                ui={ui}
                 branch={branch}
                 project={project}
                 headingRef={panelHeading}
@@ -130,24 +150,21 @@ export function Site({ content }: { content: Content }) {
               />
             ) : branches.length > 0 && (
               <div className="intro">
-                <p>
-                  My CV is a decision tree. Every line in the trunk ends in something I know or something I built:{" "}
-                  {count(skillTotal, "skill").replace(" ", "\u00a0")} as leaves, {count(projectTotal, "project").replace(" ", "\u00a0")} as fruit.
-                </p>
-                <p>Pick a branch to follow it, or skip the walk.</p>
-                <a className="button" href="#cv">Read the whole CV</a>
+                <p>{ui.intro(skillTotal, projectTotal)}</p>
+                <p>{ui.introHint}</p>
+                <a className="button" href="#cv">{ui.readAll}</a>
               </div>
             )}
           </div>
           <p className="sr-only" role="status">
             {branch &&
-              `${branch.label}: ${count(branch.skills.length, "skill")}, ${count(branch.leaves.length, "project")}. ${
-                project ? `Showing ${project.title}.` : (branch.question ?? "")
+              `${branch.label}: ${ui.skills(branch.skills.length)}, ${ui.projects(branch.leaves.length)}. ${
+                project ? ui.showing(project.title) : branch.question ? ui.questions[branch.question] : ""
               }`}
           </p>
         </section>
 
-        <Cv content={content} branches={branches} onShowOnTree={showOnTree} />
+        <Cv ui={ui} content={content} branches={branches} onShowOnTree={showOnTree} />
       </main>
     </>
   );

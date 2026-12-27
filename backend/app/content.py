@@ -90,6 +90,22 @@ class Experience(Model):
     description: Text | None = None
 
 
+class Translations(Model):
+    """English text -> translation. A text without an entry is shown in English."""
+
+    uz: dict[Text, Text] = {}
+    ru: dict[Text, Text] = {}
+
+
+def _texts(value: object) -> set[str]:
+    """Every text that can be translated."""
+    if isinstance(value, str):
+        return {value}
+    if isinstance(value, Model):
+        value = [part for name, part in value if name not in ("id", "group", "stack", "url", "image", "photo", "translations")]
+    return set().union(*map(_texts, value)) if isinstance(value, list) else set()
+
+
 class Content(Model):
     profile: Profile
     skills: list[SkillGroup]
@@ -97,6 +113,7 @@ class Content(Model):
     achievements: list[Achievement]
     education: list[Education]
     experience: list[Experience]
+    translations: Translations = Translations()
 
     @model_validator(mode="after")
     def check_references(self) -> "Content":
@@ -108,6 +125,14 @@ class Content(Model):
         for project in self.projects:
             if project.group not in groups:
                 raise ValueError(f"project {project.id!r} has unknown group {project.group!r}")
+        return self
+
+    @model_validator(mode="after")
+    def drop_unused_translations(self) -> "Content":
+        texts = _texts(self)
+        for entries in (self.translations.uz, self.translations.ru):
+            for unused in entries.keys() - texts:
+                del entries[unused]
         return self
 
 

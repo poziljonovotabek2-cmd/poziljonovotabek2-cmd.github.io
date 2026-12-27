@@ -32,6 +32,13 @@ def test_save_writes_the_file(admin, settings):
     assert saved.headers["etag"] == admin.get(URL).headers["etag"] != version
 
 
+def test_save_keeps_translations_and_drops_unused_ones(admin, settings):
+    version = admin.get(URL).headers["etag"]
+    body = CONTENT | {"translations": {"uz": {"Summary": "Tavsif", "Old": "Eski"}, "ru": {}}}
+    assert admin.put(URL, json=body, headers={"If-Match": version}).status_code == 204
+    assert json.loads(settings.content_path.read_text())["translations"] == {"uz": {"Summary": "Tavsif"}, "ru": {}}
+
+
 @pytest.mark.parametrize(("title", "problem", "stale", "status"), [("", None, False, 422), ("New", "broken", False, 500), ("New", None, True, 409)])
 def test_a_refused_save_changes_nothing(admin, settings, builds, title, problem, stale, status):
     before = settings.content_path.read_bytes()

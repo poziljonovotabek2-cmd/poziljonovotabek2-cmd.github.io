@@ -72,6 +72,8 @@ def test_deleted_file_keeps_last_good_version(client, settings):
         ({"skills": []}, "unknown group"),
         ({"projects": CONTENT["projects"] * 2}, "more than once"),
         ({"achievements": [{"title": "A", "url": "javascript:alert(1)"}]}, "achievements.0.url"),
+        ({"translations": {"de": {}}}, "translations.de"),
+        ({"translations": {"uz": {"Summary": " "}}}, "translations.uz.Summary"),
     ],
 )
 def test_startup_fails_clearly_on_invalid_content(settings, changes, expected):
@@ -97,3 +99,22 @@ def test_images_must_be_on_this_site(image, valid):
     else:
         with pytest.raises(ValidationError):
             Content.model_validate(CONTENT | {"projects": [project]})
+
+
+def test_translations_survive_a_round_trip():
+    about = "First line\n\nSecond line"
+    raw = CONTENT | {
+        "profile": CONTENT["profile"] | {"about": about},
+        "skills": [{"group": "g", "label": "Group", "items": ["constructor", "__proto__"]}],
+        "translations": {"uz": {about: "Bir\n\nIkki", "constructor": "a", "__proto__": "b"}, "ru": {"Summary": "Описание"}},
+    }
+    assert json.loads(Content.model_validate(raw).model_dump_json()) == raw
+
+
+def test_translations_follow_the_texts():
+    project = CONTENT["projects"][0] | {"summary": " Summary ", "stack": ["Tool"], "url": "https://example.com"}
+    # "g" and "p" are only ids, "Tool" is in the stack, "Old" is nowhere.
+    entries = {" Summary ": "Описание", "Old": "x", "g": "x", "p": "x", "Tool": "x", "https://example.com": "x"}
+    content = Content.model_validate(CONTENT | {"projects": [project], "translations": {"ru": entries}})
+    assert content.translations.model_dump() == {"uz": {}, "ru": {"Summary": "Описание"}}
+    assert Content.model_validate(CONTENT).translations.model_dump() == {"uz": {}, "ru": {}}

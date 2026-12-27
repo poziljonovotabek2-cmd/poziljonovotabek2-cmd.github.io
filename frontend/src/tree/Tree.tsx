@@ -1,9 +1,11 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ROOT_QUESTION, type Branch } from "../content";
+import type { Branch } from "../content";
 import { useSize, useTween } from "../hooks";
+import type { Ui } from "../text";
 import { crown, fitsCrown, vine, type Point } from "./layout";
 
 interface Props {
+  ui: Ui;
   branches: Branch[];
   branchId: string | null;
   projectId: string | null;
@@ -18,7 +20,7 @@ const FRUIT = "M0 2C-9 2-14-5-13-13C-12-20-7-23-4-24L-6-31L-1.5-27L0-32L1.5-27L6
 
 const at = (p: Point): CSSProperties => ({ left: p.x, top: p.y });
 
-export function Tree({ branches, branchId, projectId, onBranch, onProject }: Props) {
+export function Tree({ ui, branches, branchId, projectId, onBranch, onProject }: Props) {
   const [ref, size] = useSize<HTMLDivElement>();
   const [hovered, setHovered] = useState<string | null>(null);
   const grown = useTween(branches.map((b) => (b.id === branchId ? 1 : 0)), GROW_MS);
@@ -37,7 +39,7 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
   return (
     <nav className={`tree tree--${layout.mode}${sprouting ? " tree--sprouting" : ""}`} aria-labelledby="root-question">
       <p id="root-question" className="tree__root-question" style={isVine ? undefined : at(layout.rootQuestion)}>
-        {ROOT_QUESTION}
+        {ui.rootQuestion}
       </p>
       <div ref={ref} className="tree__stage" style={isVine ? { height: layout.height } : undefined}>
         {size.w > 0 && (
@@ -115,7 +117,7 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
                     </button>
                     {on && (
                       <div className={`tree__grown${settled ? " is-settled" : ""}`}>
-                        <ul aria-label={`${b.label} skills`}>
+                        <ul aria-label={ui.branchSkills(b.label)}>
                           {b.skills.map((s, k) => (
                             <li key={s} className={`skill skill--${l.skills[k]!.side}`} style={at(l.skills[k]!)}>
                               {s}
@@ -123,9 +125,9 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
                           ))}
                         </ul>
                         {b.question && (
-                          <p className="tree__question" style={at(l.question)}>{b.question}</p>
+                          <p className="tree__question" style={at(l.question)}>{ui.questions[b.question]}</p>
                         )}
-                        <ul aria-label={`${b.label} projects`}>
+                        <ul aria-label={ui.branchProjects(b.label)}>
                           {b.leaves.map(({ project, splitOn }, j) => (
                             <li key={project.id}>
                               <button

@@ -27,8 +27,8 @@ const en = {
   questions: { stack: "Built with?", project: "Which project?" },
   projects: (n: number) => english(n, "project"),
   skills: (n: number) => english(n, "skill"),
-  intro: (skills: number, projects: number) =>
-    `I build AI models, backends, Telegram bots and games. This tree holds all of it: ${together(en.projects(projects))} as fruit, ${together(en.skills(skills))} as leaves.`,
+  intro: (branches: string, skills: number, projects: number) =>
+    `My work is on this tree: ${branches}. It holds ${together(en.projects(projects))} as fruit and ${together(en.skills(skills))} as leaves.`,
   introHint: "Pick a branch to follow it, or skip the walk.",
   readAll: "Read the whole CV",
   wholeCv: "The whole CV",
@@ -77,8 +77,8 @@ const uz: Ui = {
   questions: { stack: "Nima asosida yaratilgan?", project: "Qaysi loyiha?" },
   projects: (n) => `${n} ta loyiha`,
   skills: (n) => `${n} ta ko‘nikma`,
-  intro: (skills, projects) =>
-    `Men sun’iy intellekt modellari, backend tizimlari, Telegram botlar va o‘yinlar yarataman. Hammasi shu daraxtda: mevalar\u00a0– ${together(uz.projects(projects))}, barglar\u00a0– ${together(uz.skills(skills))}.`,
+  intro: (branches, skills, projects) =>
+    `Ishlarim shu daraxtda: ${branches}. Mevalar\u00a0– ${together(uz.projects(projects))}, barglar\u00a0– ${together(uz.skills(skills))}.`,
   introHint: "Biror shoxni tanlab, u bo‘ylab yuring yoki rezyumeni birdan to‘liq o‘qing.",
   readAll: "Rezyumeni to‘liq o‘qish",
   wholeCv: "To‘liq rezyume",
@@ -126,8 +126,8 @@ const ru: Ui = {
   questions: { stack: "На чём сделано?", project: "Какой проект?" },
   projects: (n) => russian(n, "проект", "проекта", "проектов"),
   skills: (n) => russian(n, "навык", "навыка", "навыков"),
-  intro: (skills, projects) =>
-    `Я создаю модели ИИ, бэкенд, Telegram-ботов и игры. Всё это есть на дереве: плоды\u00a0– ${together(ru.projects(projects))}, листья\u00a0– ${together(ru.skills(skills))}.`,
+  intro: (branches, skills, projects) =>
+    `Мои работы на этом дереве: ${branches}. Плоды\u00a0– ${together(ru.projects(projects))}, листья\u00a0– ${together(ru.skills(skills))}.`,
   introHint: "Выберите ветку и пройдите по ней или сразу читайте всё резюме.",
   readAll: "Читать резюме целиком",
   wholeCv: "Резюме целиком",

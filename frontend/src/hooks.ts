@@ -135,6 +135,8 @@ export function useTheme(): ["light" | "dark", () => void] {
   });
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const { backgroundColor } = getComputedStyle(document.body);
+    for (const meta of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) meta.content = backgroundColor; // a phone's browser bar
   }, [theme]);
   const toggle = () => {
     const next = theme === "dark" ? "light" : "dark";

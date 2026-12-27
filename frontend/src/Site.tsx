@@ -150,7 +150,7 @@ export function Site({ content: original }: { content: Content }) {
               />
             ) : branches.length > 0 && (
               <div className="intro">
-                <p>{ui.intro(skillTotal, projectTotal)}</p>
+                <p>{ui.intro(branches.map((b) => b.label).join(", "), skillTotal, projectTotal)}</p>
                 <p>{ui.introHint}</p>
                 <a className="button" href="#cv">{ui.readAll}</a>
               </div>

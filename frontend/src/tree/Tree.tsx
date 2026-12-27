@@ -11,6 +11,7 @@ interface Props {
   onProject: (branchId: string, projectId: string) => void;
 }
 
+export const GROW_MS = 820;
 export const LEAF = "M0 0C7-10 24-12 38-1C25 8 8 9 0 0Z";
 const VEINS = "M0 0C12-2 25-2 34-1M9-1.5L15-7M17-2L23-7M10-1L16 4M18-1.5L24 3.5";
 const FRUIT = "M0 2C-9 2-14-5-13-13C-12-20-7-23-4-24L-6-31L-1.5-27L0-32L1.5-27L6-31L4-24C7-23 12-20 13-13C14-5 9 2 0 2Z";
@@ -20,14 +21,14 @@ const at = (p: Point): CSSProperties => ({ left: p.x, top: p.y });
 export function Tree({ branches, branchId, projectId, onBranch, onProject }: Props) {
   const [ref, size] = useSize<HTMLDivElement>();
   const [hovered, setHovered] = useState<string | null>(null);
-  const grown = useTween(branches.map((b) => (b.id === branchId ? 1 : 0)), 820);
+  const grown = useTween(branches.map((b) => (b.id === branchId ? 1 : 0)), GROW_MS);
   // The opening growth plays once; without this it would replay whenever printing hides and shows the tree.
   const [sprouting, setSprouting] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setSprouting(false), 3500);
     return () => clearTimeout(timer);
   }, []);
-  const isVine = size.w < VINE_MAX_WIDTH;
+  const isVine = size.w < VINE_MAX_WIDTH * (size.rem / 16); // larger text needs the vine sooner
   const layout = isVine
     ? vine(branches, size.w, size.rem / 16, grown)
     : crown(branches, size.w, Math.max(480, size.h), grown);
@@ -102,7 +103,7 @@ export function Tree({ branches, branchId, projectId, onBranch, onProject }: Pro
                       id={`branch-${b.id}`}
                       className="node"
                       style={at(l.label)}
-                      aria-expanded={on}
+                      aria-current={on ? "true" : undefined}
                       onClick={() => onBranch(b.id)}
                       onPointerEnter={() => setHovered(b.id)}
                       onPointerLeave={() => setHovered(null)}

@@ -3,7 +3,7 @@ import { count, deriveBranches, type Content } from "./content";
 import { Cv, Links, visibleSections } from "./Cv";
 import { scrollBehaviour, usePath } from "./hooks";
 import { Panel } from "./Panel";
-import { Tree } from "./tree/Tree";
+import { GROW_MS, Tree } from "./tree/Tree";
 
 export function Site({ content }: { content: Content }) {
   const { profile } = content;
@@ -20,6 +20,15 @@ export function Site({ content }: { content: Content }) {
   useEffect(() => {
     document.title = [profile.name, profile.role ?? "CV"].filter(Boolean).join(", ");
   }, [profile.name, profile.role]);
+
+  // Back and Forward can remove the focused element; without this, Tab would then skip the panel.
+  const shown = `${branch?.id}/${project?.id}`;
+  const lastShown = useRef(shown);
+  useEffect(() => {
+    if (lastShown.current === shown) return;
+    lastShown.current = shown;
+    if (document.activeElement === document.body) panelHeading.current?.focus({ preventScroll: true });
+  }, [shown]);
 
   /** Where the panel sits below the tree, bring it into view; beside the tree, leave the page still. */
   const revealPanel = () =>
@@ -52,8 +61,12 @@ export function Site({ content }: { content: Content }) {
   const showOnTree = (branchId: string, projectId: string) => {
     go({ branch: branchId, project: projectId });
     top.current?.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
-    panelHeading.current?.focus({ preventScroll: true });
-    requestAnimationFrame(() => panelHeading.current?.focus({ preventScroll: true }));
+    // The project's button can take focus only once its branch has grown.
+    setTimeout(() => {
+      const pick = top.current?.querySelector<HTMLElement>(".pick[aria-current]");
+      pick?.focus({ preventScroll: true });
+      pick?.scrollIntoView({ behavior: scrollBehaviour(), block: "center" });
+    }, GROW_MS + 100);
   };
 
   const skillTotal = branches.reduce((n, b) => n + b.skills.length, 0);

@@ -8,7 +8,8 @@ from pathlib import Path
 from threading import Lock
 from typing import Annotated
 
-from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -46,6 +47,11 @@ def create_admin(settings: Settings | None = None, build: Callable[[], str | Non
     app.add_middleware(SecurityHeadersMiddleware)
     # Without a login, this stops other websites from reaching the editor through a DNS trick.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.exception_handler(OSError)
+    def file_error(request: Request, exc: OSError) -> JSONResponse:
+        # The page reads errors as JSON: plain text would look like a stopped server.
+        return JSONResponse({"detail": f"Cannot read or write a file: {exc}"}, status_code=500)
 
     @app.get("/admin/content")
     def read() -> Response:

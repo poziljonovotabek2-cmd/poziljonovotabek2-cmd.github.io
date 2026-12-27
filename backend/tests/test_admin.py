@@ -43,3 +43,11 @@ def test_a_refused_save_changes_nothing(admin, settings, builds, title, problem,
 
 def test_other_host_names_are_refused(admin):
     assert admin.get(URL, headers={"Host": "evil.example"}).status_code == 400
+
+
+def test_a_file_error_is_explained(admin, settings):
+    version = admin.get(URL).headers["etag"]
+    settings.content_path.unlink()
+    refused = admin.put(URL, json=edited("New"), headers={"If-Match": version})
+    assert refused.status_code == 500
+    assert "No such file" in refused.json()["detail"]

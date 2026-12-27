@@ -1,0 +1,32 @@
+@media print {
+  @page { margin: 16mm 17mm; }
+  :root { --paper: #fff; --paper-lift: #fff; --ink: #000; --ink-soft: #333; --line: #bbb; }
+  html, body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
+  .skip, .contents, .tree, .panel, .cv__bar, .section--contact, .text-button, .project__shots, .sprig svg, .plate > [role="status"] { display: none !important; }
+  .plate { display: block; min-height: 0; padding: 0 0 10pt; }
+  .title, .plate--walking .title { padding: 0; }
+  .title h1, .plate--walking .title h1 { font-size: 30pt; }
+  .title__role { margin-top: 4pt; font-size: 12pt; }
+  .cv { padding: 0; }
+  .section { display: block; padding: 10pt 0; border-top: 1pt solid #000; }
+  .section > h2 { position: static; font-size: 15pt; margin-bottom: 7pt; break-after: avoid; }
+  .section--skills { break-inside: avoid; }
+  .project, .project:last-child { padding: 0 0 10pt; break-inside: avoid; }
+  .project + .project { padding-top: 0; border: 0; }
+  .project h3 { font-size: 13pt; }
+  .project__summary { margin-top: 2pt; font-size: 10.5pt; }
+  .project__facts { display: block; margin-top: 4pt; }
+  .project__side { margin-top: 4pt; display: block; }
+  .notes { gap: 1pt; }
+  .sprig { break-inside: avoid; display: grid; grid-template-columns: 34mm 1fr; }
+  .sprig + .sprig { margin-top: 3pt; }
+  .sprig h3 { font: 600 10.5pt/1.4 var(--text); margin: 0; }
+  .sprig li { display: inline; padding: 0; border: 0; line-height: 1.4; }
+  .sprig li:not(:last-child)::after { content: ",\00a0"; }
+  .entry { break-inside: avoid; }
+  .entry + .entry { margin-top: 8pt; }
+  .entry h3 { font-size: 12pt; }
+  /* Chat links that carry a phone number print as their label only. */
+  .title a[href^="http"]:not([href*="wa.me"], [href*="whatsapp.com"])::after,
+  .cv a[href^="http"]:not([href*="wa.me"], [href*="whatsapp.com"])::after { content: " (" attr(href) ")"; word-break: break-all; }
+}

@@ -1,0 +1,195 @@
+{
+  "profile": {
+    "name": "Otabek Poziljonov",
+    "role": "AI/ML engineer & backend developer",
+    "tagline": null,
+    "about": "I'm an AI/ML engineer and backend developer in Tashkent, studying computer engineering with a focus on ML and AI. I'm currently building my own projects: training models, and making the APIs and tools around them.",
+    "location": "Tashkent, Uzbekistan",
+    "photo": null,
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/poziljonovotabek2-cmd"
+      },
+      {
+        "label": "Telegram",
+        "url": "https://t.me/Poziljonov_O"
+      },
+      {
+        "label": "WhatsApp",
+        "url": "https://wa.me/998775716323"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "group": "ml",
+      "label": "Machine learning",
+      "items": [
+        "Python",
+        "PyTorch",
+        "JAX",
+        "scikit-learn",
+        "NumPy",
+        "pandas",
+        "Matplotlib",
+        "Seaborn",
+        "NLP",
+        "LLMs",
+        "Data analysis",
+        "Big Data"
+      ]
+    },
+    {
+      "group": "backend",
+      "label": "Backend",
+      "items": [
+        "FastAPI",
+        "REST APIs",
+        "PostgreSQL",
+        "SQL",
+        "SQLAlchemy",
+        "HTTPX",
+        "Telegram bots",
+        "pytest",
+        "Docker Compose",
+        "CI/CD"
+      ]
+    },
+    {
+      "group": "games",
+      "label": "Games & 3D",
+      "items": [
+        "TypeScript",
+        "React",
+        "Three.js",
+        "Vite",
+        "Luau",
+        "Roblox Studio"
+      ]
+    },
+    {
+      "group": "foundations",
+      "label": "Foundations & tools",
+      "items": [
+        "Mathematical analysis",
+        "Probability theory",
+        "C++",
+        "MATLAB",
+        "Linux",
+        "Git"
+      ]
+    },
+    {
+      "group": "languages",
+      "label": "Languages",
+      "items": [
+        "Uzbek (native)",
+        "Russian",
+        "English"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "airline-satisfaction",
+      "group": "ml",
+      "title": "Airline Passenger Satisfaction Model",
+      "summary": "A Random Forest classifier that predicts whether an airline passenger was satisfied.",
+      "details": [
+        "Trained locally with scikit-learn",
+        "Categorical columns label-encoded before fitting",
+        "Serialized with Joblib and versioned with Git LFS"
+      ],
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "Joblib",
+        "Git LFS"
+      ],
+      "url": null,
+      "image": null
+    },
+    {
+      "id": "tuition-tracker",
+      "group": "backend",
+      "title": "Tuition Tracker",
+      "summary": "Payment tracking for a tutoring centre: a REST API with a Telegram bot as its interface.",
+      "details": [
+        "The bot talks to the API over HTTP",
+        "Create and search students, and view payment history, from Telegram",
+        "API, bot and PostgreSQL run together with Docker Compose"
+      ],
+      "stack": [
+        "FastAPI",
+        "SQLAlchemy",
+        "PostgreSQL",
+        "HTTPX",
+        "Docker"
+      ],
+      "url": null,
+      "image": null
+    },
+    {
+      "id": "night-breach",
+      "group": "games",
+      "title": "Night Breach",
+      "summary": "A single-player AR survival prototype that runs in the phone's browser.",
+      "details": [
+        "Orientation-based AR using the rear camera",
+        "Camera-free training range running the same combat simulation",
+        "Strict TypeScript with offline Vitest rules tests"
+      ],
+      "stack": [
+        "TypeScript",
+        "React",
+        "Three.js",
+        "Vite"
+      ],
+      "url": null,
+      "image": null
+    },
+    {
+      "id": "lemonade-tycoon",
+      "group": "games",
+      "title": "Lemonade Tycoon",
+      "summary": "A playable Roblox tycoon prototype with four claimable plots.",
+      "details": [
+        "Cups travel down a conveyor and pay out at the collector",
+        "Three upgrades to buy",
+        "Plot ownership checked on the server"
+      ],
+      "stack": [
+        "Luau",
+        "Roblox Studio",
+        "Rojo"
+      ],
+      "url": null,
+      "image": null
+    }
+  ],
+  "achievements": [
+    {
+      "title": "Machine Learning & Data Science in Python",
+      "date": "October 2026",
+      "description": "Udemy certificate of completion, 51 hours. Taught in Russian by Jose Portilla, Vlad Burmistrov and Pierian Training.",
+      "url": "https://www.udemy.com/certificate/UC-8af5c06f-586d-4a62-bf15-4079fad89100/"
+    },
+    {
+      "title": "The Complete Python Course: Python, Django, Data Science and ML",
+      "date": "March 2026",
+      "description": "Udemy certificate of completion, 45.5 hours. Taught in Russian by Bogdan Stashchuk.",
+      "url": "https://www.udemy.com/certificate/UC-ec347ce2-4363-422d-8bdd-8d3ded61be83/"
+    }
+  ],
+  "education": [
+    {
+      "school": "Tashkent University of Information Technologies",
+      "degree": "Bachelor's, Computer Engineering (ML/AI)",
+      "start": null,
+      "end": "2028 (expected)",
+      "description": null
+    }
+  ],
+  "experience": []
+}

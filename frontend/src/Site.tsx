@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useRef } from "react";
+import { count, deriveBranches, type Content } from "./content";
+import { Cv, Links, visibleSections } from "./Cv";
+import { scrollBehaviour, usePath } from "./hooks";
+import { Panel } from "./Panel";
+import { Tree } from "./tree/Tree";
+
+export function Site({ content }: { content: Content }) {
+  const { profile } = content;
+  const branches = useMemo(() => deriveBranches(content), [content]);
+  const [path, go] = usePath();
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+  const top = useRef<HTMLElement>(null);
+
+  const branch = branches.find((b) => b.id === path.branch) ?? null;
+  const only = branch?.leaves.length === 1 ? branch.leaves[0]!.project : null;
+  const project = branch?.leaves.find((l) => l.project.id === path.project)?.project ?? only;
+
+  const name = profile.name ?? "Your Name";
+  useEffect(() => {
+    document.title = [profile.name, profile.role ?? "CV"].filter(Boolean).join(", ");
+  }, [profile.name, profile.role]);
+
+  /** Where the panel sits below the tree, bring it into view; beside the tree, leave the page still. */
+  const revealPanel = () =>
+    requestAnimationFrame(() => {
+      const heading = panelHeading.current;
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      const box = heading.getBoundingClientRect();
+      if (box.top < 0 || box.top > window.innerHeight * 0.6) {
+        heading.closest(".panel")?.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+      }
+    });
+
+  const chooseBranch = (id: string) => go({ branch: id, project: null });
+  const chooseProject = (branchId: string, projectId: string) => {
+    go({ branch: branchId, project: projectId });
+    revealPanel();
+  };
+  const backToRoot = () => {
+    const last = branch?.id;
+    go({ branch: null, project: null });
+    if (last) document.getElementById(`branch-${last}`)?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+  };
+  const backToBranch = () => {
+    if (!branch) return;
+    go({ branch: branch.id, project: null });
+    revealPanel();
+  };
+  const showOnTree = (branchId: string, projectId: string) => {
+    go({ branch: branchId, project: projectId });
+    top.current?.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+    panelHeading.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => panelHeading.current?.focus({ preventScroll: true }));
+  };
+
+  const skillTotal = branches.reduce((n, b) => n + b.skills.length, 0);
+  const projectTotal = branches.reduce((n, b) => n + b.leaves.length, 0);
+  const sections = visibleSections(content);
+
+  return (
+    <>
+      <a className="skip" href="#cv">Skip to the whole CV</a>
+      <main>
+        <section className={`plate${branch ? " plate--walking" : ""}`} ref={top} aria-label="Introduction">
+          <nav className="contents" aria-label="Sections">
+            <ul>
+              {sections.map((s) => (
+                <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>
+              ))}
+            </ul>
+          </nav>
+
+          <header className="title">
+            <h1>{name}</h1>
+            {profile.role && <p className="title__role">{profile.role}</p>}
+            {profile.location && <p className="title__role">{profile.location}</p>}
+            {profile.tagline && <p className="title__tagline">{profile.tagline}</p>}
+            <Links links={profile.links} />
+          </header>
+
+          {branches.length > 0 && (
+            <Tree
+              branches={branches}
+              branchId={branch?.id ?? null}
+              projectId={project?.id ?? null}
+              onBranch={chooseBranch}
+              onProject={chooseProject}
+            />
+          )}
+
+          <div className="panel">
+            {branch ? (
+              <Panel
+                branch={branch}
+                project={project}
+                headingRef={panelHeading}
+                onRoot={backToRoot}
+                onBranch={backToBranch}
+                onProject={(id) => chooseProject(branch.id, id)}
+              />
+            ) : (
+              <div className="intro">
+                <p>
+                  My CV is a decision tree. Every line in the trunk ends in something I know or something I built:{" "}
+                  {count(skillTotal, "skill").replace(" ", "\u00a0")} as leaves, {count(projectTotal, "project").replace(" ", "\u00a0")} as fruit.
+                </p>
+                <p>Pick a branch to follow it, or skip the walk.</p>
+                <a className="button" href="#cv">Read the whole CV</a>
+              </div>
+            )}
+          </div>
+          <p className="sr-only" role="status">
+            {branch &&
+              `${branch.label}: ${count(branch.skills.length, "skill")}, ${count(branch.leaves.length, "project")}. ${
+                project ? `Showing ${project.title}.` : (branch.question ?? "")
+              }`}
+          </p>
+        </section>
+
+        <Cv content={content} branches={branches} onShowOnTree={showOnTree} />
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,147 @@
+.plate {
+  position: relative; display: grid; padding: 1.5rem var(--gutter) 3rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.title h1 { font-size: clamp(3rem, 14.5vw, 6.5rem); line-height: 0.92; letter-spacing: -0.03em; font-weight: 450; }
+.title__role { margin-top: 1rem; font-size: var(--lead); line-height: 1.5; color: var(--ink-soft); }
+.title__role + .title__role { margin-top: 0 !important; }
+.title__tagline { margin-top: 0.5rem; max-width: 34rem; }
+
+.title .links { margin-top: 0.75rem; }
+
+.contents { margin-bottom: 1.75rem; }
+.contents ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(0.75rem, 8vw, 2rem); }
+.contents a { display: inline-block; padding: 0.5rem 0; text-decoration-color: transparent; }
+.contents a:hover { text-decoration-color: currentColor; }
+
+/* Tree */
+.tree { position: relative; min-width: 0; }
+.tree__root-question, .tree__question { font-family: var(--display); }
+.tree__stage { position: relative; }
+.tree__drawing { position: absolute; inset: 0 auto auto 0; display: block; overflow: visible; }
+
+.fibre {
+  fill: none; stroke: var(--ink); stroke-width: 1.15; opacity: 0.8;
+  transition: stroke 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+.tree--sprouting .fibre { stroke-dasharray: 1; animation: draw 1.7s var(--ease) both; }
+.tree--sprouting :is(.leaf, .fruit) { animation: sprout 0.5s var(--ease) both; }
+@keyframes sprout { from { transform: scale(0); } }
+.organ, .vein { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; transition: fill 0.25s var(--ease), stroke 0.25s var(--ease); }
+.leaf .organ { fill: var(--leaf); }
+.fruit .organ { fill: var(--paper-lift); stroke-width: 1.4; }
+.vein { fill: none; stroke-width: 0.7; opacity: 0.75; }
+.branch { transition: opacity 0.25s var(--ease); }
+.branch--off { opacity: 0.5; }
+.branch.is-hovered { opacity: 1; }
+.branch.is-hovered .fibre { opacity: 1; stroke-width: 1.7; }
+.branch.is-hovered .leaf .organ { fill: var(--leaf-deep); }
+.branch__area { cursor: pointer; }
+.branch--on .fibre { stroke: var(--path); opacity: 0.85; }
+.branch--on .fibre--open { opacity: 1; stroke-width: 3; }
+.branch--on .fruit .organ { stroke: var(--path); }
+.branch--on .fruit .vein { stroke: var(--path); }
+.branch--on .fruit--open .organ { fill: var(--path); }
+.branch--on .fruit--open .vein { stroke: var(--paper-lift); opacity: 0.6; }
+
+.node {
+  position: absolute; padding: 0.4rem 1rem; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--paper); font-weight: 500; line-height: 1.3; white-space: nowrap;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.tree--sprouting .node { animation: appear 0.5s 0.4s both; }
+.node:hover { background: var(--ink); color: var(--paper-lift); }
+.node[aria-expanded="true"] { background: var(--path); border-color: var(--path); color: #fff; }
+
+.tree__grown { visibility: hidden; opacity: 0; transition: opacity 0.25s var(--ease); }
+.tree__grown.is-settled { visibility: visible; opacity: 1; }
+.skill { position: absolute; line-height: 1.25; }
+.tree__question { position: absolute; }
+.pick { position: absolute; border: 0; background: none; font-family: var(--display); }
+.pick__split { display: block; font: 500 0.9375rem/1.3 var(--text); color: var(--ink-soft); }
+.pick__title { display: block; line-height: 1.12; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; }
+.pick:hover .pick__title, .pick[aria-current] .pick__title { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+
+/* Upright tree */
+.tree--crown .tree__stage { height: clamp(540px, 78svh, 760px); }
+.tree--crown .tree__root-question { position: absolute; transform: translateY(-50%); font-size: 1.625rem; line-height: 1.1; z-index: 1; }
+.tree--crown .node { transform: translate(-50%, -50%); }
+.tree--crown .skill--right { transform: translateY(-50%); white-space: nowrap; }
+.tree--crown .skill--left { transform: translate(-100%, -50%); white-space: nowrap; }
+.tree--crown .tree__question { transform: translate(-50%, -50%); padding: 0 0.4rem; background: var(--paper); font-size: 1.25rem; }
+.tree--crown .pick { width: 11.75rem; transform: translate(-50%, calc(-100% + 8px)); padding: 0.4rem 0.4rem 58px; font-size: 1.3125rem; }
+.tree--crown .pick--only { width: 16.5rem; }
+
+/* Climbing vine */
+.tree--vine { margin-top: 1.75rem; }
+.tree--vine .tree__root-question { font-size: 1.5rem; line-height: 1.2; padding-bottom: 0.4rem; }
+.tree--vine .node { transform: translateY(-50%); padding-block: 0.55rem; }
+.tree--vine .skill { transform: translateY(-50%); }
+.tree--vine .tree__question { transform: translateY(-50%); font-size: 1.25rem; }
+.tree--vine .pick {
+  transform: translate(-28px, -50%); width: calc(100% - 56px); min-height: 3.75rem; padding: 0.3rem 0 0.3rem 68px;
+  text-align: left; font-size: 1.1875rem;
+}
+.tree--vine .pick__title { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+
+/* Panel */
+.panel { margin-top: 1.5rem; min-width: 0; scroll-margin-top: 0; }
+.intro { display: grid; gap: 1rem; justify-items: start; max-width: 28rem; }
+.intro .button { margin-top: 0.5rem; }
+
+.trail {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline;
+  justify-content: space-between; padding: 0.75rem 0; background: var(--paper); border-bottom: 1px solid var(--path);
+  font-size: var(--small); line-height: 1.35;
+}
+.trail ol { display: flex; flex-wrap: wrap; gap: 0; }
+.trail li:not(:last-child)::after { content: "/"; margin: 0 0.5rem; color: var(--path); }
+.trail li button, .undo {
+  padding: 0.25rem 0; border: 0; background: none; text-align: left;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+}
+.trail li span { display: inline-block; padding: 0.25rem 0; }
+.trail [aria-current] { color: var(--path); font-weight: 500; }
+.undo { font-weight: 500; }
+
+.find { padding-top: 1.5rem; display: grid; gap: 1rem; animation: settle 0.3s 0.1s var(--ease) both; }
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+.find h2 { font-size: clamp(2rem, 3.1vw, 2.75rem); letter-spacing: -0.015em; }
+.find__summary { font-size: var(--lead); line-height: 1.45; }
+.find img { border-radius: var(--radius); }
+.notes { display: grid; gap: 0.5rem; }
+.notes li { position: relative; padding-left: 1.5rem; }
+.notes li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.75rem; border-top: 1px solid var(--leaf-deep); }
+.stack b { font-weight: 500; margin-right: 0.2em; }
+.choices { border-top: 1px solid var(--line); }
+.choices button {
+  display: grid; gap: 0.25rem; width: 100%; padding: 1rem 0; border: 0; border-bottom: 1px solid var(--line);
+  background: none; text-align: left;
+}
+.choices__split { font-size: var(--small); color: var(--ink-soft); }
+.choices__title { font: 500 1.5rem/1.15 var(--display); }
+.choices button:hover .choices__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+@media (max-width: 339px) {
+  .contents { font-size: var(--small); }
+}
+@media (min-width: 700px) {
+  .contents ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+}
+/* Below this the second column is too narrow for an upright tree. */
+@media (min-width: 1160px) {
+  .plate {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto auto 1fr;
+    column-gap: 2.5rem; min-height: 100svh; padding-block: 1.25rem 2rem;
+  }
+  .contents { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; position: relative; z-index: 3; }
+  .title { grid-column: 1; grid-row: 2; padding-top: clamp(1.5rem, 7svh, 5rem); }
+  .title h1 { font-size: clamp(4rem, 6.7vw, 7.5rem); }
+  .plate--walking .title { padding-top: 1.5rem; }
+  .plate--walking .title h1 { font-size: 3rem; }
+  .plate--walking .title__role { margin-top: 0.5rem; }
+  .tree { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 0; align-self: start; }
+  .tree--crown .tree__stage { height: calc(100svh - 1.25rem); min-height: 580px; max-height: 960px; }
+  .panel { grid-column: 1; grid-row: 3; margin-top: 2rem; }
+  .plate--walking .panel { margin-top: 1rem; }
+}
